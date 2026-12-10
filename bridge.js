@@ -112,11 +112,26 @@ async function sync() {
   } catch (e) { console.error('[Bridge] Sync error:', e.message); }
 }
 
+const TEST_PDF = '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj\n4 0 obj<</Length 74>>stream\nBT /F1 28 Tf 72 700 Td (PrintQ test page - printer OK) Tj ET\nendstream\nendobj\n5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF';
+
 async function poll() {
   try {
     const r = await fetch(`${SERVER}/api/bridge/poll`, { headers });
     if (!r.ok) return;
-    const { jobs } = await r.json();
+    const { jobs, testJobs } = await r.json();
+    for (const tj of testJobs || []) {
+      console.log(`[Bridge] Running test print (${tj.key}) -> ${tj.printer}`);
+      const tmp = path.join(os.tmpdir(), `pq-test-${tj.key}.pdf`);
+      fs.writeFileSync(tmp, TEST_PDF);
+      try {
+        await printFile(tmp, { printer: tj.printer, copies: 1 });
+        await fetch(`${SERVER}/api/bridge/done`, { method: 'POST', headers, body: JSON.stringify({ testKey: tj.key, ok: true }) });
+        console.log(`[Bridge] Test print PASSED for ${tj.printer}`);
+      } catch (e) {
+        await fetch(`${SERVER}/api/bridge/done`, { method: 'POST', headers, body: JSON.stringify({ testKey: tj.key, ok: false, error: e.message }) });
+        console.error(`[Bridge] Test print FAILED for ${tj.printer}:`, e.message);
+      } finally { try { fs.unlinkSync(tmp); } catch (e) {} }
+    }
     for (const job of jobs || []) {
       console.log(`[Bridge] Printing token ${job.token} -> ${job.printer}`);
       try {

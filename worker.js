@@ -29,52 +29,19 @@ function initialState() {
   Object.assign(s1, {
     ownerName: 'Ramesh Kumar', phone: '+91 98450 11223', loginUser: 'shop1', loginPass: '1234',
     plan: 'Pro', commissionPct: 2, upiId: 'lakshmiprints@okicici', upiName: 'Sri Lakshmi Xerox', requirePrepay: true,
-    mode: 'mfp', diagDay: new Date().toDateString(),
-    printers: {
-      color: { name: 'Epson L5290 Color', st: 'passed', cap: { duplex: true, color: true, papers: ['A4', 'Legal'], ppm: 28, driver: 'Epson IPP', port: 'dnssd://EPSON_L5290', autoDetected: true } },
-      bw: { name: 'HP LaserJet M404dn', st: 'passed', cap: { duplex: true, color: false, papers: ['A4', 'Legal'], ppm: 40, driver: 'HP PCL6', port: 'USB001', autoDetected: true } },
-      mfp: { name: 'EPSON_L5290_Series', st: 'passed', cap: { duplex: true, color: true, papers: ['A4', 'A3', 'Legal'], ppm: 30, driver: 'Epson L5290 Series IPPS', port: 'dnssd://EPSON%20L5290', autoDetected: true } }
-    },
-    stats: { totalOrders: 42, completedOrders: 39, totalPages: 618, totalRevenue: 1840, collectedRevenue: 1715 },
-    seq: 4,
-    orders: [
-      { token: stamp() + '00001', shopId: 'shop-1', custName: 'Ananya Sharma', note: 'Spiral bind after print', files: [{ name: 'Resume_2026.pdf', pages: 3 }], copies: 2, color: 'color', paper: 'A4', sides: 'single', orient: 'portrait', nup: 1, range: '', pages: 6, cost: 60, status: 'completed', paid: true, paymentStatus: 'paid', payMethod: 'upi', utr: '432910482911', at: Date.now() - 45 * 60000, del: 'Files deleted' },
-      { token: stamp() + '00002', shopId: 'shop-1', custName: 'Vikram Nair', note: '', files: [{ name: 'Lease_Agreement_Final.pdf', pages: 14 }], copies: 1, color: 'bw', paper: 'Legal', sides: 'double', orient: 'portrait', nup: 1, range: '', pages: 14, cost: 25.2, status: 'printing', paid: true, paymentStatus: 'paid', payMethod: 'upi', utr: '432911883201', at: Date.now() - 8 * 60000, del: null },
-      { token: stamp() + '00003', shopId: 'shop-1', custName: 'Meera Iyer', note: 'Print dark contrast', files: [{ name: 'Lab_Manual_Sem4.pdf', pages: 24 }], copies: 1, color: 'bw', paper: 'A4', sides: 'double', orient: 'portrait', nup: 1, range: '1-18', pages: 18, cost: 27, status: 'queued', paid: false, paymentStatus: 'submitted', payMethod: 'upi', utr: '432912554908', at: Date.now() - 3 * 60000, del: null },
-      { token: stamp() + '00004', shopId: 'shop-1', custName: 'Rohan Verma', note: '', files: [{ name: 'Architecture_Poster.pdf', pages: 2 }], copies: 3, color: 'color', paper: 'A3', sides: 'single', orient: 'landscape', nup: 1, range: '', pages: 6, cost: 120, status: 'awaiting_payment', paid: false, paymentStatus: 'unpaid', payMethod: 'upi', utr: '', at: Date.now() - 60000, del: null }
-    ]
+    mode: 'mfp'
   });
   const s2 = newShop('sri-sai-xerox', 'Sri Sai Digital Prints', '100 Feet Rd, Indiranagar');
   Object.assign(s2, {
     ownerName: 'Karthik Reddy', phone: '+91 99001 44556', loginUser: 'saixerox', loginPass: '1234',
     plan: 'Enterprise', maxDailyOrders: 500, commissionPct: 1.5, upiId: 'saixerox@ybl', upiName: 'Sri Sai Digital', requirePrepay: true,
-    mode: 'separate', diagDay: new Date().toDateString(),
-    printers: {
-      color: { name: 'Canon imageRUNNER C3226', st: 'passed', cap: { duplex: true, color: true, papers: ['A4', 'A3', 'Legal'], ppm: 26, driver: 'Canon UFR II', port: '192.168.1.44', autoDetected: true } },
-      bw: { name: 'Kyocera ECOSYS M2040dn', st: 'passed', cap: { duplex: true, color: false, papers: ['A4', 'Legal'], ppm: 40, driver: 'Kyocera KX', port: '192.168.1.45', autoDetected: true } },
-      mfp: { name: '', st: 'idle', cap: defaultCap('mfp') }
-    },
-    stats: { totalOrders: 89, completedOrders: 86, totalPages: 1420, totalRevenue: 4320, collectedRevenue: 4190 },
-    seq: 2,
-    orders: [
-      { token: stamp() + '00001', shopId: 'sri-sai-xerox', custName: 'Divya Menon', note: 'Glossy cover', files: [{ name: 'Pitch_Deck_v3.pdf', pages: 12 }], copies: 2, color: 'color', paper: 'A4', sides: 'double', orient: 'landscape', nup: 1, range: '', pages: 24, cost: 192, status: 'queued', paid: true, paymentStatus: 'paid', payMethod: 'upi', utr: '432919001234', at: Date.now() - 5 * 60000, del: null }
-    ]
+    mode: 'separate'
   });
   const s3 = newShop('campus-copy', 'Campus Copy Hub', 'Near Christ University, Koramangala');
   Object.assign(s3, {
     ownerName: 'Prakash Shetty', phone: '+91 97412 88990', loginUser: 'campus', loginPass: '1234',
     plan: 'Free', maxDailyOrders: 150, commissionPct: 3, upiId: 'campuscopy@paytm', upiName: 'Campus Copy Hub', requirePrepay: false,
-    mode: 'separate', diagDay: new Date().toDateString(),
-    printers: {
-      color: { name: 'Brother MFC-L8900CDW', st: 'passed', cap: { duplex: true, color: true, papers: ['A4', 'Legal'], ppm: 33, driver: 'Brother BR-Script3', port: 'USB002', autoDetected: true } },
-      bw: { name: 'Canon LBP2900B', st: 'passed', cap: { duplex: false, color: false, papers: ['A4'], ppm: 12, driver: 'Canon CAPT', port: 'USB001', autoDetected: true } },
-      mfp: { name: '', st: 'idle', cap: defaultCap('mfp') }
-    },
-    stats: { totalOrders: 64, completedOrders: 63, totalPages: 980, totalRevenue: 2150, collectedRevenue: 2150 },
-    seq: 1,
-    orders: [
-      { token: stamp() + '00001', shopId: 'campus-copy', custName: 'Nikhil Joshi', note: '2-up notes', files: [{ name: 'DBMS_Unit3_Notes.pdf', pages: 36 }], copies: 1, color: 'bw', paper: 'A4', sides: 'single', orient: 'portrait', nup: 2, range: '', pages: 18, cost: 36, status: 'queued', paid: false, paymentStatus: 'unpaid', payMethod: 'counter', utr: '', at: Date.now() - 4 * 60000, del: null }
-    ]
+    mode: 'separate'
   });
   return {
     platform: { name: 'PrintQ Cloud', publicBaseUrl: '', maintenanceMode: false, announcement: '', superUser: 'admin', superPass: 'admin123' },
@@ -118,17 +85,17 @@ async function getBridge(env, S, shopId) {
 }
 async function loadState(env) {
   if (env && env.PRINTQ_KV) {
-    const raw = await env.PRINTQ_KV.get('state', 'json');
+    const raw = await env.PRINTQ_KV.get('state_v2', 'json');
     if (raw) return raw;
     const init = initialState();
-    await env.PRINTQ_KV.put('state', JSON.stringify(init));
+    await env.PRINTQ_KV.put('state_v2', JSON.stringify(init));
     return init;
   }
   if (!memState) memState = initialState();
   return memState;
 }
 async function saveState(env, S) {
-  if (env && env.PRINTQ_KV) await env.PRINTQ_KV.put('state', JSON.stringify(S));
+  if (env && env.PRINTQ_KV) await env.PRINTQ_KV.put('state_v2', JSON.stringify(S));
   else memState = S;
 }
 
@@ -301,11 +268,18 @@ export default {
           cur.at = Date.now();
           await putBridge(env, bShop.id, cur);
           const jobs = bShop.orders.filter(o => o.status === 'printing' && (!o.bridgePickedAt || Date.now() - o.bridgePickedAt > 60000)).map(o => { o.bridgePickedAt = Date.now(); return { token: o.token, printer: bShop.printers[tgt(bShop, o)].name, copies: o.copies, paper: o.paper, orient: o.orient, color: o.color, sides: o.sides, range: o.range, nup: o.nup || 1, files: o.files }; });
-          if (jobs.length) await saveState(env, S);
-          return json({ jobs });
+          const testJobs = (bShop.testJobs || []).filter(tj => !tj.pickedAt || Date.now() - tj.pickedAt > 30000).map(tj => { tj.pickedAt = Date.now(); return tj; });
+          if (jobs.length || testJobs.length) await saveState(env, S);
+          return json({ jobs, testJobs });
         }
         if (p === '/api/bridge/done' && request.method === 'POST') {
           const b = await request.json();
+          if (b.testKey) {
+            if (bShop.printers[b.testKey]) bShop.printers[b.testKey].st = b.ok ? 'passed' : 'failed';
+            bShop.testJobs = (bShop.testJobs || []).filter(tj => tj.key !== b.testKey);
+            await saveState(env, S);
+            return json({ ok: true });
+          }
           const o = bShop.orders.find(x => x.token === b.token);
           if (o) {
             o.status = b.ok ? 'completed' : 'failed';
@@ -328,12 +302,34 @@ export default {
 
       if (!canShopAdmin) return json({ error: 'Shop Admin login required' }, 403);
       if (p === '/api/printers') { const br = await getBridge(env, S, sh.id); return json((br?.printers || []).map(x => x.name)); }
+      if (p === '/api/printer-info' && request.method === 'POST') {
+        const b = await request.json();
+        const br = await getBridge(env, S, sh.id);
+        const found = (br?.printers || []).find(x => x.name === b.name);
+        return json({ ok: !!(found && found.cap), cap: (found && found.cap) || defaultCap(b.key || 'mfp') });
+      }
       if (p === '/api/admin-open' || p === '/api/scan') return json({});
       if (p === '/api/diag' && request.method === 'POST') {
         const b = await request.json();
         const target = getShop(S, b.shopId || u.searchParams.get('shop'));
-        if (b.confirm) target.printers[b.confirm].st = 'passed';
-        else (b.keys || ['color', 'bw']).forEach(k => { if (target.printers[k]?.name) target.printers[k].st = 'passed'; });
+        if (b.confirm) {
+          target.printers[b.confirm].st = 'passed';
+        } else {
+          const br = await getBridge(env, S, target.id);
+          const brOk = br && (Date.now() - br.at < 25000);
+          target.diagDay = new Date().toDateString();
+          target.testJobs = target.testJobs || [];
+          for (const k of (b.keys || ['color', 'bw'])) {
+            const pName = target.printers[k]?.name;
+            if (!pName || !brOk) {
+              if (target.printers[k]) target.printers[k].st = 'failed';
+            } else {
+              target.printers[k].st = 'testing';
+              target.testJobs = target.testJobs.filter(tj => tj.key !== k);
+              target.testJobs.push({ key: k, printer: pName, pickedAt: 0 });
+            }
+          }
+        }
         await saveState(env, S);
         return json({});
       }

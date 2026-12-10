@@ -202,8 +202,8 @@ async function doLogin(role){
     const res=await api('auth/login',{role,user:LF.user,pass:LF.pass});
     authTok=res.token;localStorage.setItem('pq_auth',authTok);
     if(res.shopId){curShopId=res.shopId;localStorage.setItem('pq_auth_'+res.shopId,authTok)}
-    toast('Logged in');await refresh();
-    if(S.isShop){try{PL=await api('printers')}catch(e){}api('admin-open',{shopId:S.shop.id}).catch(()=>{})}
+    toast('Logged in — scanning printers…');await refresh();
+    if(S.isShop){try{await api('scan',{});PL=await api('printers')}catch(e){}api('admin-open',{shopId:S.shop.id}).catch(()=>{});setTimeout(()=>refresh().then(render),1500)}
     render();
   }catch(e){toast(e.message)}
 }
@@ -211,9 +211,9 @@ function quickFillLogin(role,u,p){LF.user=u;LF.pass=p;doLogin(role)}
 function doLogout(){authTok='';localStorage.removeItem('pq_auth');localStorage.removeItem('pq_auth_'+(curShopId||'default'));refresh().then(render)}
 
 async function selectPrinter(k,name){
-  S.printers[k].name=name;if(!name){await saveS();return}
+  S.printers[k].name=name;S.printers[k].st='idle';if(!name){await saveS();return}
   toast('Fetching printer details…');
-  try{const res=await api('printer-info',{name,key:k});if(res&&res.cap){S.printers[k].cap=Object.assign(defCap(k),res.cap,{autoDetected:res.ok});toast(res.ok?'Auto-filled printer capabilities':'Printer selected')}}catch(e){}
+  try{const res=await api('printer-info',{name,key:k});if(res&&res.cap){S.printers[k].cap=Object.assign(defCap(k),res.cap,{autoDetected:res.ok});toast(res.ok?'Capabilities loaded — run test print to mark Ready':'Printer selected — run test print to mark Ready')}}catch(e){}
   await saveS();
 }
 async function fetchCap(k){
