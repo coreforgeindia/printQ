@@ -84,6 +84,19 @@ function initialState() {
 }
 
 let memState = null;
+const memFiles = new Map();
+async function putTempFile(env, key, buf) {
+  if (env && env.PRINTQ_KV) await env.PRINTQ_KV.put('file:' + key, buf, { expirationTtl: 7200 });
+  else memFiles.set(key, buf);
+}
+async function getTempFile(env, key) {
+  if (env && env.PRINTQ_KV) return env.PRINTQ_KV.get('file:' + key, 'arrayBuffer');
+  return memFiles.get(key) || null;
+}
+async function delTempFile(env, key) {
+  if (env && env.PRINTQ_KV) await env.PRINTQ_KV.delete('file:' + key);
+  else memFiles.delete(key);
+}
 async function loadState(env) {
   if (env && env.PRINTQ_KV) {
     const raw = await env.PRINTQ_KV.get('state', 'json');
@@ -201,7 +214,10 @@ export default {
           const counts = [...text.matchAll(/\/Count\s+(\d+)/g)].map(m => +m[1]);
           pages = counts.length ? Math.max(...counts) : Math.max(1, (text.match(/\/Type\s*\/Page[^s]/g) || []).length);
         }
-        S.uploads[id] = { id, name, pages, stored: id + '.bin', size: buf.byteLength };
+        const ext = (name.match(/\.[a-z0-9]+$/i) || ['.bin'])[0].toLowerCase();
+        const stored = id + ext;
+        await putTempFile(env, stored, buf);
+        S.uploads[id] = { id, name, pages, stored, size: buf.byteLength };
         await saveState(env, S);
         return json({ id, name, pages });
       }
@@ -273,8 +289,22 @@ export default {
         if (p === '/api/bridge/done' && request.method === 'POST') {
           const b = await request.json();
           const o = bShop.orders.find(x => x.token === b.token);
-          if (o) { o.status = b.ok ? 'completed' : 'failed'; if (b.ok) { o.del = 'Files deleted'; bShop.stats.completedOrders++; } else o.error = b.error; await saveState(env, S); }
+          if (o) {
+            o.status = b.ok ? 'completed' : 'failed';
+            if (b.ok) {
+              o.del = 'Files deleted';
+              bShop.stats.completedOrders++;
+              for (const f of o.files || []) if (f.stored) await delTempFile(env, f.stored);
+            } else o.error = b.error;
+            await saveState(env, S);
+          }
           return json({ ok: true });
+        }
+        const bm = p.match(/^\/api\/bridge\/file\/(.+)$/);
+        if (bm) {
+          const buf = await getTempFile(env, decodeURIComponent(bm[1]));
+          if (!buf) return new Response('Deleted', { status: 404 });
+          return new Response(buf, { status: 200 });
         }
       }
 
@@ -311,11 +341,18 @@ export default {
         if (['confirm_pay_print', 'start', 'resume', 'retry', 'reprint'].includes(b.a)) { o.status = 'printing'; o.error = null; }
         if (b.a === 'pause') o.status = 'paused';
         if (b.a === 'fail') o.status = 'failed';
-        if (b.a === 'done') { o.status = 'completed'; o.del = 'Files deleted'; target.stats.completedOrders++; }
-        if (b.a === 'cancel') { o.status = 'cancelled'; o.del = 'Cancelled'; }
-        if (b.a === 'delete') target.orders = target.orders.filter(x => x.token !== b.token);
+        if (b.a === 'done') { o.status = 'completed'; o.del = 'Files deleted'; target.stats.completedOrders++; for (const f of o.files || []) if (f.stored) await delTempFile(env, f.stored); }
+        if (b.a === 'cancel') { o.status = 'cancelled'; o.del = 'Cancelled'; for (const f of o.files || []) if (f.stored) await delTempFile(env, f.stored); }
+        if (b.a === 'delete') { for (const f of o.files || []) if (f.stored) await delTempFile(env, f.stored); target.orders = target.orders.filter(x => x.token !== b.token); }
         await saveState(env, S);
         return json({});
+      }
+
+      const fm = p.match(/^\/api\/file\/(.+)$/);
+      if (fm) {
+        const buf = await getTempFile(env, decodeURIComponent(fm[1]));
+        if (!buf) return new Response('Deleted', { status: 404 });
+        return new Response(buf, { status: 200 });
       }
 
       if (p.startsWith('/api/super/')) {
