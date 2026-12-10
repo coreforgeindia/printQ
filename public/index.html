@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PrintQ – CoreForge Digital</title>
+<script src="/qrcode.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--sf:#fafafa;--sf2:#f4f4f5;--ink:#0a0a0a;--mut:#52525b;--ln:#0a0a0a;--ln2:#d4d4d8;
+  --ok:#059669;--okb:#ecfdf5;--bad:#dc2626;--badb:#fef2f2;--wn:#b45309;--wnb:#fffbeb;
+  --sh:3px 3px 0 #0a0a0a;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:#ffffff}
+*{box-sizing:border-box}
+body{
+  margin:0;background-color:#ffffff;
+  background-image:radial-gradient(#d4d4d8 1px,transparent 1px);
+  background-size:18px 18px;
+  color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--ink);background:#fff;border-radius:8px;padding:8px 14px;font-weight:600;box-shadow:2px 2px 0 var(--ink);transition:transform .1s,box-shadow .1s,background .1s}
+button:hover:not(:disabled){background:var(--sf2);transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+button:active:not(:disabled){transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+button.p{background:var(--ink);color:#fff}
+button.p:hover:not(:disabled){background:#27272a}
+button.ok{background:#0a0a0a;color:#fff;border-style:solid}
+button.s{padding:5px 10px;font-size:12.5px;border-radius:7px;box-shadow:1.5px 1.5px 0 var(--ink)}
+button.danger{color:var(--bad);border-color:var(--bad);background:#fff;box-shadow:2px 2px 0 var(--bad)}
+button.danger:hover:not(:disabled){background:var(--badb)}
+:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}
+input,select,textarea{border:1.5px solid var(--ink);background:#fff;border-radius:8px;padding:9px 12px;width:100%}
+input:focus,select:focus,textarea:focus{box-shadow:2px 2px 0 var(--ink);outline:none}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
+h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0 0 12px}
+h3{font-size:15px;font-weight:700;margin:0}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px;border-bottom:2px solid var(--ink);position:sticky;top:0;background:#ffffff;z-index:10;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:-.02em}
+.brand-ic{width:32px;height:32px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center}
+.demo-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border:1.5px solid var(--ink);border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:.06em;background:#fff;box-shadow:2px 2px 0 var(--ink)}
+.green-dot{width:9px;height:9px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981,0 0 14px #10b981;animation:pulse-green 1.6s infinite}
+@keyframes pulse-green{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.25)}}
+
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden;background:var(--sf2);padding:2px;gap:2px}
+.seg button{border:0;border-radius:6px;padding:5px 11px;font-size:12.5px;background:transparent;box-shadow:none}
+.seg button:hover{transform:none;box-shadow:none}
+.seg button.on{background:var(--ink);color:#fff}
+
+.card{border:1.5px solid var(--ink);border-radius:12px;padding:18px;margin-bottom:16px;background:#fff;box-shadow:var(--sh)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;border:1px solid var(--ink);background:var(--sf2);color:var(--ink);white-space:nowrap}
+.pill.ok{background:#0a0a0a;color:#fff}.pill.bad{border-color:var(--bad);color:var(--bad);background:var(--badb)}.pill.wn{border-style:dashed;background:#fff}
+
+.cust{max-width:500px;margin:0 auto;padding:22px 16px 48px}
+.hero{padding:20px;border-radius:14px;border:2px solid var(--ink);background:#fff;box-shadow:4px 4px 0 var(--ink);margin-bottom:16px}
+.rate-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rate-box{border:1.5px dashed var(--ink);border-radius:10px;padding:10px 12px;background:var(--sf)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{flex:1;min-width:90px;text-align:center}
+.chips button.on{background:var(--ink);color:#fff}
+.file{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--ln2)}.file:last-child{border:0}
+.thumb{width:44px;height:56px;border:1.5px solid var(--ink);border-radius:6px;background:var(--sf);display:grid;place-items:center;font-size:11px;font-weight:800;overflow:hidden;flex:none}.thumb img{width:100%;height:100%;object-fit:cover}
+.drop{display:block;border:2px dashed var(--ink);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;background:var(--sf);transition:background .15s}.drop:hover{background:var(--sf2)}.drop input{display:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
+.tok{font-size:32px;font-weight:900;letter-spacing:.05em;font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,monospace}
+.steps{display:flex;gap:6px;margin:0 0 18px}.steps div{flex:1;height:6px;border:1px solid var(--ink);border-radius:3px;background:#fff}.steps div.on{background:var(--ink)}
+.track-steps{display:flex;gap:6px;margin:12px 0}.track-steps span{flex:1;font-size:11.5px;text-align:center;padding:6px 4px;border-radius:7px;border:1px solid var(--ln2);background:var(--sf);font-weight:700}
+.track-steps span.on{border-color:var(--ink);background:#fff;box-shadow:2px 2px 0 var(--ink)}.track-steps span.ok{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.adm{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 58px)}
+.nav{border-right:2px solid var(--ink);padding:16px 12px;background:#fff}
+.nav button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1.5px solid transparent;margin-bottom:5px;background:transparent;padding:9px 12px;border-radius:8px;color:var(--mut);font-weight:600;box-shadow:none}
+.nav button:hover{border-color:var(--ink);background:var(--sf);color:var(--ink);transform:none;box-shadow:2px 2px 0 var(--ink)}
+.nav button.on{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:2px 2px 0 #52525b}
+.main{padding:24px 28px;min-width:0;max-width:1340px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}
+.stat{border:1.5px solid var(--ink);border-radius:10px;padding:13px 15px;background:#fff;box-shadow:var(--sh)}.stat b{font-size:21px;display:block;margin-top:2px;letter-spacing:-.02em}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.tw{overflow-x:auto;border:1.5px solid var(--ink);border-radius:12px;background:#fff;box-shadow:var(--sh)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--ln2);vertical-align:top}
+th{background:var(--sf);font-weight:800;font-size:11.5px;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;border-bottom:1.5px solid var(--ink)}
+tr:last-child td{border:0}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.banner{padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13.5px;font-weight:600;border:1.5px solid var(--ink);background:#fff;box-shadow:2px 2px 0 var(--ink)}
+.banner.bad{border-color:var(--bad);color:var(--bad);background:var(--badb)}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;font-weight:600;border:1.5px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.25);z-index:30}
+.cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cap-toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--sf);font-size:12.5px;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--ink)}
+.cap-toggle input{width:auto;margin:0;cursor:pointer}
+.paper-checks{display:flex;gap:8px;margin-top:6px}
+.paper-checks label{display:inline-flex;align-items:center;gap:5px;margin:0;padding:6px 10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--sf);cursor:pointer;font-size:12.5px;color:var(--ink);text-transform:none}
+.paper-checks input{width:auto;margin:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+
+.qr-poster{border:2.5px solid var(--ink);border-radius:16px;padding:32px 28px;text-align:center;background:#fff;max-width:440px;margin:0 auto;box-shadow:5px 5px 0 var(--ink)}
+.qr-poster .qr-shop{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:0 0 4px}
+.qr-poster .qr-badge{display:inline-block;background:var(--ink);color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:99px;margin:12px 0 14px}
+.qr-poster .qr-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 12px;text-align:center;font-size:12px}
+.qr-poster .qr-steps div{background:var(--sf);border:1.5px dashed var(--ink);border-radius:9px;padding:8px 6px}
+.qr-poster .qr-rates{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);border-top:1.5px dashed var(--ink);padding-top:10px;margin-top:10px}
+.upi-box{border:2px dashed var(--ink);background:var(--sf);border-radius:12px;padding:18px;text-align:center;margin-top:12px}
+.btn-link{display:inline-block;text-decoration:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;font-weight:700;font-size:14px;margin-top:10px;box-shadow:2px 2px 0 #52525b}
+
+/* Split Doodle Login Screen */
+.login-split{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 58px)}
+.login-left{background:#0a0a0a;color:#fff;padding:44px 40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;border-right:2px solid #0a0a0a}
+.login-right{display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.login-box{width:100%;max-width:420px;border:2px solid var(--ink);border-radius:14px;padding:28px 24px;background:#fff;box-shadow:5px 5px 0 var(--ink)}
+.preset-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.preset-chips button{font-size:11.5px;padding:5px 9px;border-style:dashed;box-shadow:none}
+.footer-brand{text-align:center;padding:16px;font-size:12px;color:var(--mut);border-top:1.5px dashed var(--ln2);margin-top:24px;background:rgba(255,255,255,.85)}
+
+@media(max-width:960px){.stats{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.login-split{grid-template-columns:1fr}.login-left{min-height:260px;padding:28px 24px}}
+@media(max-width:820px){.adm{grid-template-columns:1fr}.nav{display:flex;overflow-x:auto;border-right:0;border-bottom:2px solid var(--ink);padding:8px 10px}.nav button{width:auto;white-space:nowrap;margin:0}.stats{grid-template-columns:repeat(2,1fr)}.main{padding:16px}}
+@media print{
+  body{background:#fff!important;background-image:none!important}
+  .bar,.nav,.no-print,.footer-brand{display:none!important}
+  .adm{display:block!important;min-height:auto}
+  .main{padding:0!important;max-width:none!important}
+  .qr-poster{border:2.5px solid #0a0a0a!important;box-shadow:none!important;margin:24px auto!important;page-break-inside:avoid}
+}
+</style></head><body>
+<div id="app"></div>
+<script>
+const defCap=k=>({duplex:true,color:k!=='bw',papers:['A4','A3','Legal'],ppm:25,driver:'',port:'',autoDetected:false});
+function parseRoute(){
+  const segs=location.pathname.split('/').filter(Boolean);
+  const sp=new URLSearchParams(location.search);
+  let slug=sp.get('shop')||'',vw='customer',tok=sp.get('token')||'';
+  if(segs[0]==='superadmin'){vw='superadmin'}
+  else if(segs[0]==='s'&&segs[1]){slug=segs[1];if(segs[2]==='admin')vw='admin'}
+  else if(segs[0]&&segs[0]!=='admin'){slug=segs[0];if(segs[1]==='admin')vw='admin'}
+  else if(segs[0]==='admin'){vw='admin'}
+  if(location.hash==='#superadmin')vw='superadmin';
+  if(location.hash==='#admin')vw='admin';
+  return{slug,vw,tok};
+}
+const RT=parseRoute();
+let PL=[],authTok=localStorage.getItem('pq_auth_'+(RT.slug||'default'))||localStorage.getItem('pq_auth')||'';
+let curShopId=RT.slug;
+const S={
+  isShop:false,isSuper:false,isLocal:false,shopId:'shop-1',maintenanceMode:false,announcement:'',
+  shop:{id:'shop-1',name:'Sri Lakshmi Xerox & Prints',addr:'',phone:'',active:true,suspendReason:'',publicUrl:'',url:'',upiId:'',upiName:'',requirePrepay:false},
+  prices:{bw:2,color:10,bwSingle:2,bwDouble:1.5,colorSingle:10,colorDouble:8,A4:1,A3:2,Legal:1.2,double:0.9},
+  q:{sec:4,open:true},retention:'immediate',mode:'separate',diagDay:null,
+  printers:{color:{name:'',st:'idle',cap:defCap('color')},bw:{name:'',st:'idle',cap:defCap('bw')},mfp:{name:'',st:'idle',cap:defCap('mfp')}},
+  orders:[],platform:{name:'PrintQ Cloud',publicBaseUrl:'',maintenanceMode:false,announcement:'',superUser:'admin',superPass:'admin123'},
+  tunnel:{running:false,url:'',error:''},allShops:[]
+};
+const C={step:'home',files:[],copies:1,color:'bw',paper:'A4',sides:'single',orient:'portrait',nup:1,range:'',custName:'',note:'',utr:'',my:null};
+let view=RT.vw,tab='dashboard',supTab='shops',ordFilter='all',ordSearch='',editingShopId=null,toastT;
+const NS={id:'',name:'',ownerName:'',addr:'',phone:'',loginUser:'',loginPass:'1234',plan:'Pro',maxDailyOrders:0,commissionPct:0,publicUrl:'',bwSingle:2,bwDouble:1.5,colorSingle:10,colorDouble:8};
+const LF={user:RT.vw==='superadmin'?'admin':'shop1',pass:RT.vw==='superadmin'?'admin123':'1234'};
+
+const inr=n=>'₹'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){clearTimeout(toastT);let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=m;t.style.display='block';toastT=setTimeout(()=>t.style.display='none',2800)}
+function countRange(r,total){if(!r.trim())return total;let s=new Set();for(const part of r.split(',')){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)return null;let a=+m[1],b=m[2]?+m[2]:a;if(a<1||b<a)return null;for(let i=a;i<=Math.min(b,total);i++)s.add(i)}return s.size||null}
+function unitPrice(o){const base=o.color==='color'?(o.sides==='double'?S.prices.colorDouble:S.prices.colorSingle):(o.sides==='double'?S.prices.bwDouble:S.prices.bwSingle);const mul={A4:S.prices.A4,A3:S.prices.A3,Legal:S.prices.Legal}[o.paper]||1;return Math.round(base*mul*100)/100}
+function cost(p,o){return Math.round(p*unitPrice(o)*100)/100}
+const tgt=o=>S.mode==='mfp'?'mfp':o.color==='color'?'color':'bw';
+const capOf=k=>(S.printers[k]&&S.printers[k].cap)||defCap(k);
+const pOk=k=>S.printers[k]&&S.printers[k].st==='passed';
+const active=o=>['awaiting_payment','queued','printing','paused'].includes(o.status);
+function qinfo(o){const same=S.orders.filter(x=>['queued','printing','paused'].includes(x.status)&&tgt(x)===tgt(o)).sort((a,b)=>a.at-b.at);const i=same.indexOf(o);if(i<0)return null;const sec=same.slice(0,i+1).reduce((a,x)=>a+x.pages*S.q.sec,0);return{pos:i+1,eta:Math.max(1,Math.round(sec/60))}}
+
+const api=(p,b)=>{
+  const headers={'Content-Type':'application/json'};
+  if(authTok)headers['x-auth-token']=authTok;
+  return fetch('/api/'+p+(p.includes('?')?'&':'?')+(curShopId?'shop='+encodeURIComponent(curShopId):''),b===undefined?{headers}:{method:'POST',headers,body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong');return j});
+};
+
+async function refresh(){
+  try{
+    const d=await api('state');
+    Object.assign(S,d);
+    if(!curShopId&&d.shopId)curShopId=d.shopId;
+    for(const k of ['color','bw','mfp']){S.printers[k]=Object.assign({name:'',st:'idle'},S.printers[k]||{});S.printers[k].cap=Object.assign(defCap(k),S.printers[k].cap||{})}
+  }catch(e){}
+}
+function switchShop(id){
+  curShopId=id;
+  const path=view==='admin'?`/${encodeURIComponent(id)}/admin`:view==='superadmin'?'/superadmin':`/${encodeURIComponent(id)}`;
+  history.replaceState(null,'',path);
+  refresh().then(()=>{if(view==='admin')api('admin-open',{shopId:id}).catch(()=>{});render()});
+}
+function saveS(){return api('settings',{shopId:S.shop.id,shop:S.shop,prices:S.prices,q:S.q,retention:S.retention,mode:S.mode,printers:S.printers}).then(()=>{toast('Settings saved');return refresh().then(render)}).catch(e=>toast(e.message))}
+const confirmP=k=>api('diag',{shopId:S.shop.id,confirm:k}).then(refresh).then(render);
+function testKeys(){return S.mode==='mfp'?['mfp']:['color','bw']}
+function runDiag(keys){api('diag',{shopId:S.shop.id,keys}).then(()=>{keys.forEach(k=>S.printers[k].st='testing');render();[1500,4000,7000,10000].forEach(ms=>setTimeout(()=>refresh().then(render),ms))})}
+const diagPill=s=>({passed:['ok','Ready'],failed:['bad','Offline / Failed'],review:['wn','Needs review'],testing:['ac','Testing…'],idle:['','Not tested']}[s]||['','Not tested']);
+
+async function doLogin(role){
+  try{
+    const res=await api('auth/login',{role,user:LF.user,pass:LF.pass});
+    authTok=res.token;localStorage.setItem('pq_auth',authTok);
+    if(res.shopId){curShopId=res.shopId;localStorage.setItem('pq_auth_'+res.shopId,authTok)}
+    toast('Logged in');await refresh();
+    if(S.isShop){try{PL=await api('printers')}catch(e){}api('admin-open',{shopId:S.shop.id}).catch(()=>{})}
+    render();
+  }catch(e){toast(e.message)}
+}
+function quickFillLogin(role,u,p){LF.user=u;LF.pass=p;doLogin(role)}
+function doLogout(){authTok='';localStorage.removeItem('pq_auth');localStorage.removeItem('pq_auth_'+(curShopId||'default'));refresh().then(render)}
+
+async function selectPrinter(k,name){
+  S.printers[k].name=name;if(!name){await saveS();return}
+  toast('Fetching printer details…');
+  try{const res=await api('printer-info',{name,key:k});if(res&&res.cap){S.printers[k].cap=Object.assign(defCap(k),res.cap,{autoDetected:res.ok});toast(res.ok?'Auto-filled printer capabilities':'Printer selected')}}catch(e){}
+  await saveS();
+}
+async function fetchCap(k){
+  const name=S.printers[k].name;if(!name)return toast('Choose a printer first');
+  toast('Fetching printer capabilities…');
+  try{const res=await api('printer-info',{name,key:k});if(res&&res.cap){S.printers[k].cap=Object.assign(defCap(k),res.cap,{autoDetected:res.ok});await saveS()}}catch(e){toast(e.message)}
+}
+function togglePaper(k,sz,checked){
+  const cap=capOf(k);let arr=[...(cap.papers||['A4'])];
+  if(checked&&!arr.includes(sz))arr.push(sz);if(!checked)arr=arr.filter(x=>x!==sz);
+  if(!arr.length){toast('At least one paper size must be enabled');return render()}
+  S.printers[k].cap.papers=arr;saveS();
+}
+function upiUri(amount,token){
+  const pa=encodeURIComponent(S.shop.upiId),pn=encodeURIComponent(S.shop.upiName||S.shop.name||'PrintQ'),tn=encodeURIComponent('PrintQ '+token);
+  return `upi://pay?pa=${pa}&pn=${pn}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${tn}`;
+}
+
+/* customer */
+function setC(k,v){C[k]=v;render()}
+async function addFiles(inp){const fs=[...inp.files];inp.value='';toast('Uploading…');for(const f of fs){try{const r=await fetch('/api/upload',{method:'POST',headers:{'x-filename':encodeURIComponent(f.name)},body:f});const j=await r.json();if(!r.ok)throw new Error(j.error);C.files.push({id:j.id,name:f.name,pages:j.pages,url:/^image\//.test(f.type)?URL.createObjectURL(f):null,ext:f.name.split('.').pop().toUpperCase().slice(0,4)})}catch(e){toast(e.message)}}render()}
+const rm=i=>{C.files.splice(i,1);render()};
+function cur(){const total=C.files.reduce((a,x)=>{const c=countRange(C.range,x.pages);return a+(c?Math.ceil(c/C.nup):0)},0),bad=C.files.some(x=>countRange(C.range,x.pages)===null);const pages=total*C.copies;return{pages,bad,unit:unitPrice(C),price:cost(pages,C)}}
+
+function custView(){
+  if(S.maintenanceMode||!S.shop.active){
+    return `<div class="cust"><div class="card" style="text-align:center;padding:34px 20px"><h2>Service Unavailable</h2><p class="mut sm">${esc(S.shop.suspendReason||'This print shop is currently disabled. Please check with the counter.')}</p></div></div>`;
+  }
+  const open=S.q.open,waiting=S.orders.filter(active).length;
+  const cOff=S.mode==='mfp'?(!pOk('mfp')||!capOf('mfp').color):(!pOk('color')||!capOf('color').color);
+  const bOff=S.mode==='mfp'?!pOk('mfp'):!pOk('bw');
+  if(C.color==='color'&&cOff&&!bOff)C.color='bw';
+  const curCap=capOf(tgt(C));
+  if(C.sides==='double'&&!curCap.duplex)C.sides='single';
+  const supPapers=curCap.papers&&curCap.papers.length?curCap.papers:['A4'];
+  if(!supPapers.includes(C.paper))C.paper=supPapers[0];
+
+  let h=`<div class="cust">`;
+  if(C.step==='home'){
+    h+=`<div class="hero">
+      <div class="row"><h1>${esc(S.shop.name)}</h1><span class="pill ${open?'ok':'bad'}">${open?'Open':'Closed'}</span></div>
+      ${S.shop.addr?`<p class="mut sm" style="margin:2px 0 12px">${esc(S.shop.addr)}</p>`:'<div style="height:8px"></div>'}
+      <div class="row sm"><span>Orders in queue</span><b>${waiting}</b></div>
+      <div class="rate-grid">
+        <div class="rate-box"><div class="xs mut">BLACK &amp; WHITE</div><div class="sm" style="margin-top:3px">1-Side: <b>${inr(S.prices.bwSingle)}</b>/pg</div><div class="sm">2-Side: <b>${inr(S.prices.bwDouble)}</b>/pg</div></div>
+        <div class="rate-box"><div class="xs mut">COLOUR</div><div class="sm" style="margin-top:3px">1-Side: <b>${inr(S.prices.colorSingle)}</b>/pg</div><div class="sm">2-Side: <b>${inr(S.prices.colorDouble)}</b>/pg</div></div>
+      </div>
+      ${S.shop.upiId?`<div class="xs mut" style="margin-top:10px">Instant UPI Payment enabled · <b>${esc(S.shop.upiId)}</b></div>`:''}
+    </div>
+    <button class="p" style="width:100%;padding:14px;font-size:16px" ${open?'':'disabled'} onclick="setC('step','upload')">Upload &amp; Print →</button>
+    <div class="card" style="margin-top:16px">
+      <div class="xs mut" style="font-weight:700;margin-bottom:8px">DEMO SHOPS (SWITCH TO TEST)</div>
+      <div class="preset-chips">
+        <button onclick="switchShop('shop-1')">Sri Lakshmi (shop-1)</button>
+        <button onclick="switchShop('sri-sai-xerox')">Sri Sai (sri-sai-xerox)</button>
+        <button onclick="switchShop('campus-copy')">Campus Copy (campus-copy)</button>
+      </div>
+    </div>`;
+  }
+  if(C.step==='upload'){
+    const u=cur();const blocked=(C.color==='color'?cOff:bOff);const hasName=C.custName.trim().length>0;
+    h+=`<div class="steps"><div class="on"></div><div></div></div>
+    <h2>1. Your name &amp; documents</h2>
+    <div class="card" style="margin-bottom:14px">
+      <label style="margin-top:0">Your Name <span style="color:var(--bad)">*</span></label>
+      <input value="${esc(C.custName)}" placeholder="Enter your full name to unlock upload" oninput="C.custName=this.value;const ok=!!this.value.trim();document.getElementById('drop-box').style.opacity=ok?'1':'.45';document.getElementById('drop-inp').disabled=!ok;document.getElementById('drop-hint').textContent=ok?'PDF, Word (.docx) or images (PNG, JPG)':'Please enter your name above first';document.getElementById('rev-btn').disabled=!(ok&&${C.files.length}&&!${u.bad}&&!${blocked})">
+    </div>
+    <label id="drop-box" class="drop" style="opacity:${hasName?'1':'.45'}" onclick="if(!C.custName.trim()){toast('Please enter your name before uploading');return false}"><input id="drop-inp" type="file" ${hasName?'':'disabled'} multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onchange="addFiles(this)">
+      <div style="font-weight:700;margin-bottom:2px">Tap to choose files</div>
+      <span id="drop-hint" class="mut sm">${hasName?'PDF, Word (.docx) or images (PNG, JPG)':'Please enter your name above first'}</span>
+    </label>
+    <div class="card" style="margin-top:12px;${C.files.length?'':'display:none'}">
+      ${C.files.map((f,i)=>`<div class="file"><div class="thumb">${f.url?`<img src="${f.url}" alt="">`:f.ext}</div><div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">${esc(f.name)}</div><div class="mut sm">${f.pages} page${f.pages>1?'s':''}</div></div><button class="s" onclick="rm(${i})">Remove</button></div>`).join('')}
+    </div>
+    <h2 style="margin-top:18px">2. Print options</h2>
+    <div class="card">
+      <div class="opts">
+        <div><label style="margin-top:0">Copies</label><input type="number" min="1" max="99" value="${C.copies}" onchange="setC('copies',Math.max(1,Math.min(99,+this.value||1)))"></div>
+        <div><label style="margin-top:0">Paper size</label><select onchange="setC('paper',this.value)">${['A4','A3','Legal'].map(p=>`<option value="${p}" ${C.paper===p?'selected':''} ${supPapers.includes(p)?'':'disabled'}>${p}${supPapers.includes(p)?'':' (Not supported)'}</option>`).join('')}</select></div>
+      </div>
+      <label>Colour mode</label>
+      <div class="chips">
+        <button class="${C.color==='bw'?'on':''}" ${bOff?'disabled':''} onclick="setC('color','bw')">Black &amp; White</button>
+        <button class="${C.color==='color'?'on':''}" ${cOff?'disabled':''} onclick="setC('color','color')">Colour</button>
+      </div>
+      <label>Print sides</label>
+      <div class="chips">
+        <button class="${C.sides==='single'?'on':''}" onclick="setC('sides','single')">Single-sided (1-side)</button>
+        <button class="${C.sides==='double'?'on':''}" ${curCap.duplex?'':'disabled'} onclick="setC('sides','double')">Front &amp; Back (2-side)</button>
+      </div>
+      ${!curCap.duplex?`<p class="xs mut" style="margin:6px 0 0">Selected printer supports single-sided printing only.</p>`:''}
+      <div class="opts">
+        <div><label>Orientation</label><select onchange="setC('orient',this.value)"><option value="portrait" ${C.orient==='portrait'?'selected':''}>Portrait</option><option value="landscape" ${C.orient==='landscape'?'selected':''}>Landscape</option></select></div>
+        <div><label>Pages per sheet</label><select onchange="setC('nup',+this.value)"><option value="1" ${C.nup===1?'selected':''}>1 page (Normal)</option><option value="2" ${C.nup===2?'selected':''}>2 pages per sheet</option><option value="4" ${C.nup===4?'selected':''}>4 pages per sheet</option></select></div>
+      </div>
+      <label>Page range (blank = all)</label>
+      <input value="${esc(C.range)}" placeholder="Example: 1-3, 5" onchange="setC('range',this.value)">
+      ${u.bad?`<p class="xs" style="color:var(--bad);margin:6px 0 0">Enter a valid range like 1-3, 5.</p>`:''}
+      <label>Note / Instructions (optional)</label>
+      <input value="${esc(C.note)}" placeholder="e.g. Spiral bind, print dark" oninput="C.note=this.value">
+    </div>
+    <div class="card">
+      <div class="row sm"><span>Pages to print</span><b>${u.bad?'–':u.pages}</b></div>
+      <div class="row sm"><span>Rate</span><b>${inr(u.unit)} / page</b></div>
+      <div class="row" style="border-top:1.5px dashed var(--ink);margin-top:6px;padding-top:10px"><span style="font-weight:700">Estimated total</span><b style="font-size:22px">${u.bad?'–':inr(u.price)}</b></div>
+    </div>
+    <div class="chips"><button onclick="setC('step','home')">Back</button><button id="rev-btn" class="p" style="flex:2" ${hasName&&C.files.length&&!u.bad&&!blocked?'':'disabled'} onclick="setC('step','review')">Review &amp; Pay →</button></div>`;
+  }
+  if(C.step==='review'){
+    const u=cur();
+    h+=`<div class="steps"><div class="on"></div><div class="on"></div></div>
+    <h2>Confirm your order</h2>
+    <div class="card">
+      ${C.files.map(f=>`<div class="row sm"><span>${esc(f.name)}</span><span class="mut">${f.pages} p</span></div>`).join('')}
+      <hr style="border:0;border-top:1.5px dashed var(--ink);margin:10px 0">
+      <div class="row sm"><span>Name</span><b>${esc(C.custName)}</b></div>
+      <div class="row sm"><span>Copies</span><b>${C.copies}</b></div>
+      <div class="row sm"><span>Print</span><b>${C.color==='color'?'Colour':'Black & White'}, ${C.paper}</b></div>
+      <div class="row sm"><span>Layout</span><b>${C.sides==='double'?'Front & Back (2-side)':'Single-sided'}, ${C.orient}${C.nup>1?', '+C.nup+'-up':''}</b></div>
+      <div class="row sm"><span>Pages</span><b>${C.range||'All'} (${u.pages} total)</b></div>
+      ${C.note?`<div class="row sm"><span>Note</span><b>${esc(C.note)}</b></div>`:''}
+      <div class="row" style="border-top:1.5px dashed var(--ink);margin-top:8px;padding-top:10px"><span style="font-weight:700">Total payable</span><b style="font-size:22px">${inr(u.price)}</b></div>
+    </div>
+    <div class="chips"><button onclick="setC('step','upload')">Edit</button><button class="p" style="flex:2" onclick="placeOrder()">${S.shop.upiId&&S.shop.requirePrepay?'Proceed to UPI Payment':'Place print order'}</button></div>`;
+  }
+  if(C.step==='track'){
+    const o=S.orders.find(x=>x.token===C.my);if(!o){C.step='home';return custView()}
+    const q=qinfo(o),hold=active(o)&&!pOk(tgt(o));
+    const lab={awaiting_payment:['wn','Awaiting Payment'],queued:['','In queue'],printing:['ok','Printing now'],paused:['wn','Paused'],completed:['ok','Ready to collect'],failed:['bad','Problem – ask at counter'],cancelled:['bad','Cancelled']}[o.status]||['','Unknown'];
+    const showUpiBox=S.shop.upiId&&!o.paid&&o.status!=='cancelled'&&o.status!=='completed';
+    h+=`<h2>Order status</h2>
+    <div class="card">
+      <div class="row"><div><div class="xs mut">TOKEN NUMBER</div><div class="tok">${o.token}</div></div><span class="pill ${lab[0]}">${lab[1]}</span></div>
+      ${o.status!=='cancelled'&&o.status!=='failed'?`<div class="track-steps"><span class="${o.paid?'ok':o.status==='awaiting_payment'?'on':'ok'}">1. ${o.paid?'Paid':'Payment'}</span><span class="${o.status==='queued'?'on':(o.status==='printing'||o.status==='completed')?'ok':''}">2. Queued</span><span class="${o.status==='printing'?'on':o.status==='completed'?'ok':''}">3. Printing</span><span class="${o.status==='completed'?'ok':''}">4. Ready</span></div>`:''}
+      ${showUpiBox?`<div class="upi-box">
+        <div style="font-weight:800;font-size:16px">Pay ${inr(o.cost)} via UPI</div>
+        <div class="xs mut" style="margin-bottom:10px">UPI ID: <b>${esc(S.shop.upiId)}</b></div>
+        ${o.paymentStatus==='submitted'?`<div class="banner" style="margin:8px 0;text-align:left">Payment submitted${o.utr?' (UTR: <b>'+esc(o.utr)+'</b>)':''}. Waiting for shop owner to confirm &amp; print.</div>`:`
+          <div id="upi-qr" style="background:#fff;padding:10px;display:inline-block;border:1.5px solid var(--ink);border-radius:10px"></div>
+          <div><a class="btn-link" href="${esc(upiUri(o.cost,o.token))}">Open UPI App (GPay / PhonePe / Paytm)</a></div>
+          <label style="text-align:left">Already paid? Enter 12-digit UTR / Ref ID (optional)</label>
+          <div style="display:flex;gap:8px"><input value="${esc(C.utr)}" placeholder="e.g. 432198765432" oninput="C.utr=this.value"><button class="p" style="white-space:nowrap" onclick="submitUpi('${o.token}')">I Have Paid</button></div>
+        `}
+      </div>`:''}
+      ${hold&&o.status!=='awaiting_payment'?`<div class="banner" style="margin-top:10px">Printer is being checked. Printing starts once ready.</div>`:''}
+      ${q?`<div class="opts" style="margin-top:10px"><div class="stat"><span class="mut xs">Queue position</span><b>#${q.pos}</b></div><div class="stat"><span class="mut xs">Est. wait</span><b>~${q.eta} min</b></div></div>`:''}
+      <div class="row sm" style="margin-top:10px"><span>Total</span><b>${inr(o.cost)} <span class="pill ${o.paid?'ok':'wn'}" style="margin-left:4px">${o.paid?'Paid & Confirmed':o.paymentStatus==='submitted'?'Verifying UPI':'Unpaid'}</span></b></div>
+    </div>
+    <div class="chips">${['queued','awaiting_payment'].includes(o.status)?`<button class="danger" onclick="cancelMyOrder('${o.token}')">Cancel order</button>`:''}<button class="p" style="flex:1" onclick="newOrder()">Start a new order</button></div>`;
+  }
+  return h+`</div>`;
+}
+function placeOrder(){api('order',{shopId:S.shop.id,files:C.files.map(f=>({id:f.id})),copies:C.copies,color:C.color,paper:C.paper,sides:C.sides,orient:C.orient,nup:C.nup,range:C.range,custName:C.custName,note:C.note}).then(o=>{C.my=o.token;C.step='track';try{localStorage.setItem('pq_my_'+S.shop.id,o.token);history.replaceState(null,'',`/${encodeURIComponent(S.shop.id)}?token=${encodeURIComponent(o.token)}`)}catch(e){}refresh().then(render);toast('Order created! Token '+o.token)}).catch(e=>toast(e.message))}
+function submitUpi(t){api('pay-submit',{shopId:S.shop.id,token:t,utr:C.utr}).then(()=>{toast('Payment submitted to shop!');refresh().then(render)}).catch(e=>toast(e.message))}
+function cancelMyOrder(t){api('cancel',{shopId:S.shop.id,token:t}).then(()=>{toast('Order cancelled');refresh().then(render)}).catch(e=>toast(e.message))}
+function newOrder(){Object.assign(C,{step:'home',files:[],copies:1,color:'bw',paper:'A4',sides:'single',orient:'portrait',nup:1,range:'',custName:'',note:'',utr:'',my:null});try{localStorage.removeItem('pq_my_'+S.shop.id)}catch(e){}render()}
+
+/* admin */
+function act(t,a,shId){api('act',{shopId:shId||S.shop.id,token:t,a}).then(refresh).then(render).catch(e=>toast(e.message))}
+const stPill=s=>`<span class="pill ${{awaiting_payment:'wn',queued:'',printing:'ok',paused:'wn',completed:'ok',failed:'bad',cancelled:'bad'}[s]||''}">${s.replace('_',' ').replace(/^\w/,c=>c.toUpperCase())}</span>`;
+function btns(o,shId){
+  const b=[];
+  if(!o.paid&&['awaiting_payment','queued'].includes(o.status))b.push(['confirm_pay_print','Confirm Pay & Print','ok']);
+  if(o.status==='queued')b.push(['start','Start Print','p']);
+  if(o.status==='paused')b.push(['resume','Resume','p']);
+  if(o.status==='printing'){b.push(['pause','Pause','']);b.push(['done','Complete','p']);b.push(['fail','Fail','danger'])}
+  if(o.status==='failed')b.push(['retry','Retry','p']);
+  if(o.status==='completed')b.push(['reprint','Reprint','']);
+  if(['awaiting_payment','queued','paused'].includes(o.status))b.push(['cancel','Cancel','danger']);
+  if(['completed','failed','cancelled'].includes(o.status))b.push(['delete','Delete','']);
+  const sid=esc(shId||S.shop.id);
+  return `<div class="acts"><button class="s" onclick="act('${o.token}','paid','${sid}')">${o.paid?'Mark unpaid':'Mark paid'}</button>${b.map(x=>`<button class="s ${x[2]}" onclick="act('${o.token}','${x[0]}','${sid}')">${x[1]}</button>`).join('')}</div>`;
+}
+function ordersTable(list){
+  if(!list.length)return`<div class="card mut">No matching orders.</div>`;
+  return `<div class="tw"><table>
+    <tr><th>Token &amp; Payment</th><th>Files &amp; Customer</th><th>Print Spec</th><th>Queue</th><th>Status</th><th>Actions</th></tr>
+    ${list.map(o=>{
+      const q=qinfo(o);
+      return`<tr>
+        <td><b class="mono">${o.token}</b><div style="margin-top:3px"><b>${inr(o.cost)}</b> <span class="pill ${o.paid?'ok':'wn'}">${o.paid?'Paid':o.paymentStatus==='submitted'?'UPI Submitted':'Unpaid'}</span></div>${o.utr?`<div class="xs mono" style="margin-top:2px">UTR: <b>${esc(o.utr)}</b></div>`:''}</td>
+        <td>${o.files.map(f=>f.stored&&!o.del?`<a href="/api/file/${f.stored}" target="_blank" style="color:var(--ink);font-weight:700">${esc(f.name)}</a>`:`<b>${esc(f.name)}</b>`).join('<br>')}
+          ${o.custName?`<div class="xs" style="margin-top:3px">Customer: <b>${esc(o.custName)}</b></div>`:''}
+          ${o.note?`<div class="xs" style="margin-top:2px">Note: <i>${esc(o.note)}</i></div>`:''}
+          <div class="mut xs" style="margin-top:2px">${o.del||'Temp file ready'}</div></td>
+        <td class="sm">${o.copies}× ${o.color==='color'?'Colour':'B&amp;W'}, ${o.paper}<br>${o.sides==='double'?'Front &amp; Back':'1-Side'}, ${o.orient}${o.nup>1?`, ${o.nup}-up`:''}${o.range?', p.'+esc(o.range):''}</td>
+        <td class="sm">${q?`#${q.pos}<br>~${q.eta} min`:'–'}</td>
+        <td>${stPill(o.status)}${o.error?`<div class="xs" style="color:var(--bad);margin-top:4px">${esc(o.error)}</div>`:''}</td>
+        <td>${btns(o,S.shop.id)}</td>
+      </tr>`;
+    }).join('')}
+  </table></div>`;
+}
+
+function scanNow(){api('scan',{}).then(()=>{S.scan=Object.assign(S.scan||{},{running:true});render();[1500,4000,8000,14000].forEach(ms=>setTimeout(()=>refresh().then(render),ms))})}
+function addP(ip){toast('Adding printer…');api('addprinter',{ip}).then(()=>{toast('Printer added');refresh().then(render)}).catch(e=>toast(e.message))}
+function scanCard(){
+  const sc=S.scan||{},K={usb:'USB cable',net:'Wi-Fi / LAN',other:'System'},ins=sc.installed||[],nw=sc.network||[],us=sc.usb||[];
+  return `<div class="card">
+    <div class="row"><div><h3>Printer Discovery</h3><p class="mut sm" style="margin:2px 0 0">Scans USB, Wi-Fi, and LAN printers and auto-fetches capabilities.${sc.at?' Last scan: '+new Date(sc.at).toLocaleTimeString():''}</p></div><button class="s p" ${sc.running?'disabled':''} onclick="scanNow()">${sc.running?'Scanning…':'Scan printers'}</button></div>
+    <div style="margin-top:12px">
+    ${ins.map(p=>{const c=p.cap||{};return`<div class="row" style="border-top:1px dashed var(--ln2);padding:8px 0"><div><b>${esc(p.name)}</b> <span class="xs mut">${esc(c.driver||p.driver||'')}</span><div class="xs mut">${c.duplex?'Duplex (2-side)':'1-side only'} · ${c.color?'Colour':'B&W'} · ${(c.papers||['A4']).join(', ')}</div></div><span class="pill ${p.ok?'ok':'wn'}">${K[p.type]||'System'}, ${p.ok?'ready':'offline'}</span></div>`}).join('')}
+    ${nw.map(n=>`<div class="row" style="border-top:1px dashed var(--ln2);padding:8px 0"><span>Network printer at <b>${n.ip}</b></span><button class="s" onclick="addP('${n.ip}')">Add printer</button></div>`).join('')}
+    ${us.map(n=>`<div class="row" style="border-top:1px dashed var(--ln2);padding:8px 0"><span>${esc(n)}</span><span class="pill wn">Needs driver</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+function printerCard(k,label){
+  const p=S.printers[k],cap=capOf(k),used=testKeys().includes(k),d=diagPill(used?p.st:'x');
+  const detectedList=(S.scan&&S.scan.installed&&S.scan.installed.length?S.scan.installed.map(x=>x.name):PL);
+  return `<div class="card">
+    <div class="row"><h3>${label}</h3><span class="pill ${d[0]}">${used?d[1]:'Not in use'}</span></div>
+    <label>Select connected printer</label>
+    <select onchange="selectPrinter('${k}',this.value)"><option value="">Choose a printer…</option>${detectedList.map(n=>`<option value="${esc(n)}" ${n===p.name?'selected':''}>${esc(n)}</option>`).join('')}</select>
+    ${cap.driver||cap.port?`<div class="xs mut" style="margin-top:6px">${cap.autoDetected?'<span class="pill ok" style="margin-right:4px">Auto-detected</span>':''}${esc(cap.driver)} ${cap.port?'· '+esc(cap.port):''}</div>`:''}
+    <label style="margin-top:12px">Printer capabilities</label>
+    <div class="cap-grid">
+      <label class="cap-toggle"><span>Front &amp; Back (Duplex)</span><input type="checkbox" ${cap.duplex?'checked':''} onchange="S.printers.${k}.cap.duplex=this.checked;saveS()"></label>
+      <label class="cap-toggle"><span>Colour printing</span><input type="checkbox" ${cap.color?'checked':''} onchange="S.printers.${k}.cap.color=this.checked;saveS()"></label>
+    </div>
+    <label>Supported paper sizes</label>
+    <div class="paper-checks">${['A4','A3','Legal'].map(sz=>`<label><input type="checkbox" ${(cap.papers||[]).includes(sz)?'checked':''} onchange="togglePaper('${k}','${sz}',this.checked)"> ${sz}</label>`).join('')}</div>
+    <div class="opts" style="margin-top:4px">
+      <div><label>Speed (PPM)</label><input type="number" min="1" max="200" value="${cap.ppm||25}" onchange="S.printers.${k}.cap.ppm=Math.max(1,+this.value||25);saveS()"></div>
+      <div style="display:flex;align-items:end"><button class="s" style="width:100%" onclick="fetchCap('${k}')">Auto-fetch details</button></div>
+    </div>
+    ${used?`<div class="acts" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--ln2)">${p.st==='review'?`<button class="s p" onclick="confirmP('${k}')">Test page looks good</button>`:''}<button class="s ${p.st==='passed'?'':'p'}" ${p.st==='testing'?'disabled':''} onclick="runDiag(['${k}'])">Run test print</button></div>`:''}
+  </div>`;
+}
+
+const doodlePanel=`<div class="login-left">
+  <div>
+    <div style="display:inline-flex;align-items:center;gap:8px;border:1.5px solid #fff;border-radius:99px;padding:4px 12px;font-size:11.5px;font-weight:700;letter-spacing:.06em"><span class="green-dot"></span> LIVE DEMO ENVIRONMENT</div>
+    <h1 style="margin-top:22px;font-size:34px;line-height:1.15;color:#fff">Sketch, Scan,<br>Upload &amp; Print.</h1>
+    <p style="color:#a1a1aa;max-width:360px;font-size:14.5px;margin-top:12px">Zero-Wi-Fi cloud print queue with instant UPI QR payments, auto-detected duplex printers &amp; temporary file transfer.</p>
+  </div>
+  <svg viewBox="0 0 380 210" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;max-width:380px;margin:20px 0">
+    <!-- Paper sheet doodle -->
+    <rect x="28" y="34" width="110" height="140" rx="6" stroke-dasharray="4 4"/>
+    <rect x="38" y="24" width="110" height="140" rx="6" fill="#0a0a0a"/>
+    <line x1="56" y1="54" x2="128" y2="54"/>
+    <line x1="56" y1="74" x2="128" y2="74"/>
+    <line x1="56" y1="94" x2="105" y2="94"/>
+    <rect x="56" y="112" width="36" height="36" rx="4"/>
+    <path d="M64 120 h6 v6 h-6 z M78 120 h6 v6 h-6 z M64 134 h6 v6 h-6 z M78 134 h6 v6 h-6 z"/>
+    <!-- Pencil doodle -->
+    <g transform="translate(185, 25) rotate(22)">
+      <rect x="0" y="0" width="16" height="110" rx="2"/>
+      <polygon points="0,110 16,110 8,132"/>
+      <line x1="0" y1="16" x2="16" y2="16"/>
+      <line x1="8" y1="16" x2="8" y2="110" stroke-dasharray="3 3"/>
+    </g>
+    <!-- Printer doodle -->
+    <rect x="235" y="95" width="115" height="58" rx="8"/>
+    <path d="M256 95 V68 h73 v27"/>
+    <rect x="256" y="132" width="73" height="44" rx="4" fill="#0a0a0a"/>
+    <line x1="268" y1="146" x2="316" y2="146"/>
+    <line x1="268" y1="158" x2="302" y2="158"/>
+    <circle cx="332" cy="112" r="4" fill="#10b981" stroke="none"/>
+    <!-- Squiggle doodle -->
+    <path d="M165 178 q14 -12 28 0 t28 0" stroke-dasharray="3 4"/>
+  </svg>
+  <div style="font-size:12.5px;color:#d4d4d8;border-top:1px dashed #3f3f46;padding-top:14px">
+    <b>PrintQ Platform</b> · Designed &amp; Developed by <b>CoreForge Digital</b>
+  </div>
+</div>`;
+
+function loginView(role){
+  const isSup=role==='super';
+  if(isSup&&!LF.user){LF.user='admin';LF.pass='admin123'}
+  if(!isSup&&!LF.user){LF.user='shop1';LF.pass='1234'}
+  return `<div class="login-split">${doodlePanel}<div class="login-right"><div class="login-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h2 style="margin:0">${isSup?'Super Admin Login':'Shop Owner Login'}</h2>
+      <span class="pill">${isSup?'Platform':'Shop'}</span>
+    </div>
+    <p class="mut sm" style="margin:0 0 14px">${isSup?'Manage shops, credentials, quotas & analytics.':'Prefilled demo credentials ready — click Sign In or pick a preset shop.'}</p>
+    <label>Username</label><input id="lg-u" value="${esc(LF.user)}" oninput="LF.user=this.value" onkeydown="if(event.key==='Enter')doLogin('${role}')">
+    <label>Password</label><input id="lg-p" type="password" value="${esc(LF.pass)}" oninput="LF.pass=this.value" onkeydown="if(event.key==='Enter')doLogin('${role}')">
+    <div style="margin-top:16px"><button class="p" style="width:100%" onclick="doLogin('${role}')">Sign In →</button></div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1.5px dashed var(--ln2)">
+      <div class="xs mut" style="font-weight:700">1-CLICK DEMO PRESETS</div>
+      <div class="preset-chips">
+        ${isSup
+          ?`<button onclick="quickFillLogin('super','admin','admin123')">Super Admin (admin / admin123)</button>`
+          :`<button onclick="quickFillLogin('shop','shop1','1234')">Sri Lakshmi (shop1)</button>
+            <button onclick="quickFillLogin('shop','saixerox','1234')">Sri Sai (saixerox)</button>
+            <button onclick="quickFillLogin('shop','campus','1234')">Campus Copy (campus)</button>`}
+      </div>
+    </div>
+  </div></div></div>`;
+}
+
+function admView(){
+  if(!S.isShop)return loginView('shop');
+  const t=S.orders,c=s=>t.filter(o=>o.status===s).length,pend=c('queued')+c('paused')+c('awaiting_payment');
+  const valid=t.filter(o=>o.status!=='cancelled');
+  const rev=valid.reduce((a,o)=>a+(o.cost||0),0);
+  const paidRev=valid.filter(o=>o.paid).reduce((a,o)=>a+(o.cost||0),0);
+  const unpaidRev=Math.max(0,rev-paidRev);
+  const upiRev=valid.filter(o=>o.paid&&o.payMethod==='upi').reduce((a,o)=>a+(o.cost||0),0);
+  const bwPages=valid.filter(o=>o.color==='bw').reduce((a,o)=>a+(o.pages||0),0);
+  const colPages=valid.filter(o=>o.color==='color').reduce((a,o)=>a+(o.pages||0),0);
+  const bad=testKeys().filter(k=>['failed','review'].includes(S.printers[k].st));
+  const nav=[['dashboard','Dashboard'],['orders','Orders'],['printers','Printers & Caps'],['diag','Diagnostics'],['settings','Pricing, UPI & QR']];
+  let m='';
+  if(S.announcement)m+=`<div class="banner no-print"><b>Announcement:</b> ${esc(S.announcement)}</div>`;
+  if(bad.length)m+=`<div class="banner bad no-print"><b>Printer check needed:</b> ${bad.map(k=>esc(S.printers[k].name||k.toUpperCase())).join(', ')} did not pass diagnostics. <a href="#" onclick="tab='diag';render();return false" style="color:inherit;font-weight:800;text-decoration:underline">Open Diagnostics</a></div>`;
+
+  if(tab==='dashboard'){
+    m+=`<h1>${esc(S.shop.name)}</h1><p class="mut sm" style="margin:0 0 18px">Live orders, print volume &amp; money collected today</p>
+    <div class="stats">
+      <div class="stat"><span class="mut xs">Today Orders</span><b>${valid.length}</b><span class="xs mut">Lifetime: ${S.shop.stats?.totalOrders||valid.length}</span></div>
+      <div class="stat"><span class="mut xs">Waiting / Pay</span><b>${pend}</b></div>
+      <div class="stat"><span class="mut xs">Printing</span><b>${c('printing')}</b></div>
+      <div class="stat"><span class="mut xs">Completed</span><b>${c('completed')}</b></div>
+      <div class="stat"><span class="mut xs">Money Collected</span><b>${inr(paidRev)}</b><span class="xs mut">UPI: ${inr(upiRev)}</span></div>
+      <div class="stat"><span class="mut xs">Pending Payment</span><b>${inr(unpaidRev)}</b><span class="xs mut">Total: ${inr(rev)}</span></div>
+    </div>
+    <div class="g2">
+      <div class="card"><h3>Print Mix Today</h3>
+        <div class="row sm" style="margin-top:8px"><span>Black &amp; White Pages</span><b>${bwPages} pages</b></div>
+        <div class="row sm"><span>Colour Pages</span><b>${colPages} pages</b></div>
+        <div class="row sm"><span>Active Mode</span><b>${S.mode==='mfp'?'Multifunction':'Separate B&W + Colour'}</b></div>
+      </div>
+      <div class="card"><h3>Shop Quick Info</h3>
+        <div class="row sm" style="margin-top:8px"><span>Customer Slug</span><b class="mono">/${esc(S.shop.id)}</b></div>
+        <div class="row sm"><span>UPI ID</span><b>${esc(S.shop.upiId||'Not configured')}</b></div>
+        <div class="row sm"><span>Queue Status</span><span class="pill ${S.q.open?'ok':'bad'}">${S.q.open?'Accepting Orders':'Closed'}</span></div>
+      </div>
+    </div>
+    <h2>Live print queue</h2>${ordersTable(t.filter(active).sort((a,b)=>a.at-b.at))}`;
+  }
+  if(tab==='orders'){
+    const filtered=filterOrders();
+    m+=`<h1>Orders</h1><p class="mut sm" style="margin:0 0 14px">All orders today for ${esc(S.shop.name)}</p>
+    <div class="toolbar"><div class="chips" style="flex:none">${[['all','All'],['active','Active'],['completed','Completed'],['failed','Failed'],['cancelled','Cancelled']].map(x=>`<button class="s ${ordFilter===x[0]?'on':''}" onclick="ordFilter='${x[0]}';render()">${x[1]}</button>`).join('')}</div><input id="ord-search" style="max-width:280px" placeholder="Search token, UTR, name…" value="${esc(ordSearch)}" oninput="ordSearch=this.value;document.getElementById('orders-table-wrap').innerHTML=ordersTable(filterOrders())"></div>
+    <div id="orders-table-wrap">${ordersTable(filtered)}</div>`;
+  }
+  if(tab==='printers'){
+    const brBanner=S.shop.bridgeConnected
+      ?`<div class="banner"><b>Shop Laptop Bridge Connected</b> — Printing directly to printers connected to your shop laptop.</div>`
+      :(!S.isLocal?`<div class="banner"><b>Connect Your Shop Laptop Printers:</b> Run this command on the laptop plugged into your printer:<br><code class="mono" style="display:inline-block;margin-top:6px;padding:4px 8px;background:#f4f4f5;border:1px solid #0a0a0a;border-radius:6px;font-size:12px">node bridge.js --server=${esc(location.origin)} --user=YOUR_USERNAME --pass=YOUR_PASSWORD</code></div>`:'');
+    m+=`<h1>Printers &amp; Auto-Configuration</h1><p class="mut sm" style="margin:0 0 16px">Connect a printer to auto-fetch Front &amp; Back (Duplex), Colour, and Paper Size capabilities.</p>
+    ${brBanner}
+    <div class="card"><label style="margin-top:0">Shop printer setup</label><div class="chips" style="max-width:520px"><button class="${S.mode==='separate'?'on':''}" onclick="S.mode='separate';saveS()">Separate Colour &amp; B&amp;W printers</button><button class="${S.mode==='mfp'?'on':''}" onclick="S.mode='mfp';saveS()">One Multifunction Printer</button></div></div>
+    <div class="g3">${printerCard('color','Colour Printer')}${printerCard('bw','B&amp;W Printer')}${printerCard('mfp','Multifunction Printer')}</div>${scanCard()}`;
+  }
+  if(tab==='diag'){
+    m+=`<h1>Morning Diagnostics</h1><p class="mut sm" style="margin:0 0 16px">Verify each active printer with a test page. Last run: ${S.diagDay||'never'}.</p>
+    <div class="g3">${testKeys().map(k=>{const p=S.printers[k],d=diagPill(p.st);return`<div class="card"><div class="row"><h3>${esc(p.name||k.toUpperCase())}</h3><span class="pill ${d[0]}">${d[1]}</span></div><p class="mut sm" style="margin:10px 0">${p.st==='passed'?'Ready to receive customer orders.':p.st==='failed'?'Printer is offline or unreachable.':p.st==='review'?'Check the printed test page, then confirm below.':'Click Run test to verify.'}</p><div class="acts">${p.st==='review'?`<button class="s p" onclick="confirmP('${k}')">Test page looks good</button>`:''}<button class="s" ${p.st==='testing'?'disabled':''} onclick="runDiag(['${k}'])">Run test</button></div></div>`}).join('')}</div>
+    <button class="p" onclick="runDiag(testKeys())">Run all tests</button>`;
+  }
+  if(tab==='settings'){
+    m+=`<div class="no-print"><h1>Pricing, UPI &amp; Counter QR</h1>
+    <div class="g2">
+      <div class="card"><h2>Pricing (₹ per page)</h2>
+        <div class="opts">
+          <div><label>B&amp;W Single-sided (1-side)</label><input type="number" step="0.5" min="0" value="${S.prices.bwSingle}" onchange="S.prices.bwSingle=+this.value;saveS()"></div>
+          <div><label>B&amp;W Front &amp; Back (2-side)</label><input type="number" step="0.5" min="0" value="${S.prices.bwDouble}" onchange="S.prices.bwDouble=+this.value;saveS()"></div>
+          <div><label>Colour Single-sided (1-side)</label><input type="number" step="0.5" min="0" value="${S.prices.colorSingle}" onchange="S.prices.colorSingle=+this.value;saveS()"></div>
+          <div><label>Colour Front &amp; Back (2-side)</label><input type="number" step="0.5" min="0" value="${S.prices.colorDouble}" onchange="S.prices.colorDouble=+this.value;saveS()"></div>
+        </div>
+        <div class="g3" style="margin-top:6px">
+          <div><label>A4 multiplier</label><input type="number" step="0.1" min="0.1" value="${S.prices.A4}" onchange="S.prices.A4=+this.value;saveS()"></div>
+          <div><label>A3 multiplier</label><input type="number" step="0.1" min="0.1" value="${S.prices.A3}" onchange="S.prices.A3=+this.value;saveS()"></div>
+          <div><label>Legal multiplier</label><input type="number" step="0.1" min="0.1" value="${S.prices.Legal}" onchange="S.prices.Legal=+this.value;saveS()"></div>
+        </div>
+      </div>
+
+      <div class="card"><h2>UPI Online Payment</h2>
+        <p class="mut sm" style="margin-top:0">Enter your UPI ID to auto-generate payment QR codes for every customer order.</p>
+        <div class="opts">
+          <div><label>Shop UPI ID</label><input value="${esc(S.shop.upiId||'')}" placeholder="e.g. myshop@okicici" onchange="S.shop.upiId=this.value;saveS()"></div>
+          <div><label>Payee Name</label><input value="${esc(S.shop.upiName||S.shop.name)}" placeholder="Shop Name" onchange="S.shop.upiName=this.value;saveS()"></div>
+        </div>
+        <label class="cap-toggle" style="margin-top:14px"><span>Require UPI payment before printing</span><input type="checkbox" ${S.shop.requirePrepay?'checked':''} onchange="S.shop.requirePrepay=this.checked;saveS()"></label>
+      </div>
+    </div>
+
+    <div class="card"><h2>Shop &amp; Counter QR</h2>
+      <div class="g2">
+        <div>
+          <div class="opts">
+            <div><label>Shop name</label><input value="${esc(S.shop.name)}" onchange="S.shop.name=this.value;saveS()"></div>
+            <div><label>Address</label><input value="${esc(S.shop.addr)}" onchange="S.shop.addr=this.value;saveS()"></div>
+          </div>
+          <label>Custom Domain Override (optional)</label>
+          <input value="${esc(S.shop.publicUrl||'')}" placeholder="${esc((S.platform&&S.platform.publicBaseUrl)||location.origin)}" onchange="S.shop.publicUrl=this.value;saveS()">
+        </div>
+        <div>
+          <label>Active Customer QR Link</label>
+          <div style="display:flex;gap:8px"><input value="${esc(S.shop.url)}" readonly><button class="s" onclick="navigator.clipboard&&navigator.clipboard.writeText(S.shop.url);toast('Copied URL')">Copy</button></div>
+          <div class="opts">
+            <div><label>Delete files after print</label><select onchange="S.retention=this.value;saveS()">${[['immediate','Immediately'],['1h','After 1 hour'],['24h','After 24 hours']].map(x=>`<option value="${x[0]}" ${S.retention===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
+            <div><label>Accepting orders</label><div class="chips"><button class="s ${S.q.open?'on':''}" onclick="S.q.open=true;saveS()">Open</button><button class="s ${!S.q.open?'on':''}" onclick="S.q.open=false;saveS()">Closed</button></div></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="card qr-poster" id="qr-poster">
+      <div class="qr-shop">${esc(S.shop.name)}</div>
+      ${S.shop.addr?`<div class="sm mut">${esc(S.shop.addr)}</div>`:''}
+      <div class="qr-badge">Scan to Print</div>
+      <div><div id="qr" style="background:#fff;padding:14px;display:inline-block;border:1.5px solid var(--ink);border-radius:12px"></div></div>
+      <div class="qr-steps">
+        <div><b>1. Scan QR</b><br>Use phone camera &amp; 4G/5G</div>
+        <div><b>2. Upload</b><br>Temp file transfer</div>
+        <div><b>3. Pay &amp; Print</b><br>${S.shop.upiId?'Pay via UPI &amp; collect':'Get token &amp; print'}</div>
+      </div>
+      <div class="qr-rates">
+        <span>B&amp;W: <b>${inr(S.prices.bwSingle)}</b> (1-side) · <b>${inr(S.prices.bwDouble)}</b> (2-side)</span>
+        <span>Colour: <b>${inr(S.prices.colorSingle)}</b> (1-side) · <b>${inr(S.prices.colorDouble)}</b> (2-side)</span>
+      </div>
+      <div class="xs mut mono" style="margin:10px 0 6px">${esc(S.shop.url)}</div>
+      <div class="xs mut" style="margin-bottom:12px">Powered by CoreForge Digital</div>
+      <button class="p no-print" onclick="window.print()">Print Counter QR Poster</button>
+    </div>`;
+  }
+  return `<div class="adm"><nav class="nav">${nav.map(n=>`<button class="${tab===n[0]?'on':''}" onclick="tab='${n[0]}';render()">${n[1]}</button>`).join('')}</nav><div class="main">${m}</div></div>`;
+}
+function filterOrders(){
+  return S.orders.filter(o=>{
+    if(ordFilter==='active'&&!active(o))return false;
+    if(['completed','failed','cancelled'].includes(ordFilter)&&o.status!==ordFilter)return false;
+    if(ordSearch){const q=ordSearch.toLowerCase();return o.token.toLowerCase().includes(q)||(o.custName||'').toLowerCase().includes(q)||(o.utr||'').toLowerCase().includes(q)||o.files.some(f=>f.name.toLowerCase().includes(q))}
+    return true;
+  }).sort((a,b)=>b.at-a.at);
+}
+
+/* super admin */
+async function createShop(){
+  if(!NS.name.trim())return toast('Enter a shop name');
+  try{
+    const created=await api('super/shop/create',NS);
+    Object.assign(NS,{id:'',name:'',ownerName:'',addr:'',phone:'',loginUser:'',loginPass:'1234',publicUrl:''});
+    toast('Shop created: '+created.name);await refresh();supTab='shops';render();
+  }catch(e){toast(e.message)}
+}
+async function supShopUpdate(id,patch){try{await api('super/shop/update',{id,...patch});await refresh();render();toast('Updated')}catch(e){toast(e.message)}}
+async function supShopDelete(id,name){if(!confirm('Delete shop "'+name+'"?'))return;try{await api('super/shop/delete',{id});if(curShopId===id)curShopId='';await refresh();render();toast('Shop deleted')}catch(e){toast(e.message)}}
+async function savePlatform(){try{await api('super/platform',S.platform);toast('Platform settings saved');await refresh();render()}catch(e){toast(e.message)}}
+async function toggleAllShops(active){try{await api('super/toggle-all',{active});await refresh();render();toast(active?'All shops enabled':'All shops turned off')}catch(e){toast(e.message)}}
+function exportCsv(){
+  const rows=[['Shop ID','Shop Name','Owner','Plan','Status','Today Orders','Today Revenue','Today Collected','Lifetime Orders','Lifetime Revenue','Lifetime Collected']];
+  (S.allShops||[]).forEach(s=>rows.push([s.id,s.name,s.ownerName,s.plan,s.active?'Active':'Suspended',s.todayOrders,s.todayRevenue,s.todayCollected,s.stats.totalOrders,s.stats.totalRevenue,s.stats.collectedRevenue]));
+  const csv=rows.map(r=>r.map(x=>`"${String(x||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='printq-shops-report.csv';a.click();
+}
+
+function superView(){
+  if(!S.isSuper)return loginView('super');
+  const shops=S.allShops||[];
+  const todayOrders=shops.reduce((a,s)=>a+s.todayOrders,0);
+  const todayRev=shops.reduce((a,s)=>a+s.todayRevenue,0);
+  const todayCol=shops.reduce((a,s)=>a+s.todayCollected,0);
+  const lifeOrders=shops.reduce((a,s)=>a+(s.stats.totalOrders||0),0);
+  const lifeRev=shops.reduce((a,s)=>a+(s.stats.totalRevenue||0),0);
+  const commEarned=shops.reduce((a,s)=>a+((s.todayRevenue||0)*(s.commissionPct||0)/100),0);
+  const nav=[['shops','Shops & Credentials'],['add','+ Add New Shop'],['platform','Domain & Controls']];
+  let m='';
+
+  if(supTab==='shops'){
+    m+=`<div class="toolbar"><div><h1>Super Admin Control Center</h1><p class="mut sm" style="margin:0">Manage shops, credentials, kill-switches &amp; aggregate usage (live orders/files are private to each shop).</p></div>
+      <div class="acts"><button class="s" onclick="exportCsv()">Export CSV</button><button class="s p" onclick="supTab='add';render()">+ Add Shop</button></div></div>
+    <div class="stats">
+      <div class="stat"><span class="mut xs">Shops (Active)</span><b>${shops.filter(s=>s.active).length} / ${shops.length}</b></div>
+      <div class="stat"><span class="mut xs">Orders Today</span><b>${todayOrders}</b><span class="xs mut">Lifetime: ${lifeOrders}</span></div>
+      <div class="stat"><span class="mut xs">Revenue Today</span><b>${inr(todayRev)}</b><span class="xs mut">Lifetime: ${inr(lifeRev)}</span></div>
+      <div class="stat"><span class="mut xs">Collected Today</span><b>${inr(todayCol)}</b></div>
+      <div class="stat"><span class="mut xs">Commission</span><b>${inr(commEarned)}</b></div>
+      <div class="stat"><span class="mut xs">System Mode</span><b>${S.platform.maintenanceMode?'Paused':'Live'}</b></div>
+    </div>
+
+    <div class="tw"><table>
+      <tr><th>Shop &amp; Slug</th><th>Credentials</th><th>Plan &amp; Quota</th><th>Usage (Orders &amp; Money)</th><th>Access</th><th>Actions</th></tr>
+      ${shops.map(sh=>{
+        const isEdit=editingShopId===sh.id;
+        return `<tr>
+          <td><b>${esc(sh.name)}</b> <span class="pill ${sh.upiConfigured?'ok':''}">${sh.upiConfigured?'UPI Ready':'No UPI'}</span>
+            <div class="xs mut">${esc(sh.ownerName||'No owner')} ${sh.phone?'· '+esc(sh.phone):''}</div>
+            <div class="xs mut mono">Slug: <a href="/${esc(sh.id)}" target="_blank" style="color:var(--ink)">/${esc(sh.id)}</a></div></td>
+          <td class="xs">${isEdit?`
+            <input style="margin-bottom:4px" value="${esc(sh.loginUser)}" placeholder="Username" onchange="supShopUpdate('${esc(sh.id)}',{loginUser:this.value})">
+            <input value="${esc(sh.loginPass)}" placeholder="Password" onchange="supShopUpdate('${esc(sh.id)}',{loginPass:this.value})">
+          `:`User: <b class="mono">${esc(sh.loginUser)}</b><br>Pass: <b class="mono">${esc(sh.loginPass)}</b>`}</td>
+          <td class="xs">${isEdit?`
+            <select style="margin-bottom:4px" onchange="supShopUpdate('${esc(sh.id)}',{plan:this.value})">${['Free','Pro','Enterprise'].map(p=>`<option ${sh.plan===p?'selected':''}>${p}</option>`).join('')}</select>
+            <input type="number" min="0" value="${sh.maxDailyOrders}" placeholder="Max/day" onchange="supShopUpdate('${esc(sh.id)}',{maxDailyOrders:+this.value})">
+          `:`<b>${esc(sh.plan)}</b><br>Limit: ${sh.maxDailyOrders?sh.maxDailyOrders+'/day':'Unlimited'}<br>Fee: ${sh.commissionPct}%`}</td>
+          <td class="sm">Today: <b>${sh.todayOrders}</b> orders · <b>${inr(sh.todayRevenue)}</b> <span class="xs mut">(${inr(sh.todayCollected)} paid)</span><br>
+            <span class="xs mut">Total: ${sh.stats.totalOrders||0} orders · ${sh.stats.totalPages||0} pages · ${inr(sh.stats.totalRevenue||0)}</span></td>
+          <td><span class="pill ${sh.active?'ok':'bad'}">${sh.active?'Active':'Turned Off'}</span></td>
+          <td><div class="acts">
+            <button class="s ${sh.active?'danger':'ok'}" onclick="supShopUpdate('${esc(sh.id)}',{active:${!sh.active}})">${sh.active?'Turn Off':'Turn On'}</button>
+            <button class="s" onclick="editingShopId=${isEdit?'null':`'${esc(sh.id)}'`};render()">${isEdit?'Done':'Edit Creds'}</button>
+            <button class="s" onclick="supShopUpdate('${esc(sh.id)}',{resetStats:true})">Reset Stats</button>
+            ${shops.length>1?`<button class="s danger" onclick="supShopDelete('${esc(sh.id)}','${esc(sh.name)}')">Delete</button>`:''}
+          </div></td>
+        </tr>`;
+      }).join('')}
+    </table></div>`;
+  }
+
+  if(supTab==='add'){
+    m+=`<h1>Add New Shop</h1><p class="mut sm" style="margin:0 0 16px">Create a shop account with custom slug, credentials, plan &amp; pricing.</p>
+    <div class="card" style="max-width:720px">
+      <div class="opts">
+        <div><label>Shop name *</label><input value="${esc(NS.name)}" placeholder="e.g. Sri Sai Xerox" oninput="NS.name=this.value"></div>
+        <div><label>URL Slug (optional)</label><input value="${esc(NS.id)}" placeholder="e.g. sri-sai-xerox" oninput="NS.id=this.value"></div>
+        <div><label>Owner name</label><input value="${esc(NS.ownerName)}" placeholder="Owner full name" oninput="NS.ownerName=this.value"></div>
+        <div><label>Phone</label><input value="${esc(NS.phone)}" placeholder="9876543210" oninput="NS.phone=this.value"></div>
+        <div><label>Shop Login Username *</label><input value="${esc(NS.loginUser)}" placeholder="e.g. saixerox" oninput="NS.loginUser=this.value"></div>
+        <div><label>Shop Login Password *</label><input value="${esc(NS.loginPass)}" placeholder="1234" oninput="NS.loginPass=this.value"></div>
+        <div><label>Plan Tier</label><select onchange="NS.plan=this.value">${['Free','Pro','Enterprise'].map(p=>`<option ${NS.plan===p?'selected':''}>${p}</option>`).join('')}</select></div>
+        <div><label>Max Daily Orders (0 = unlimited)</label><input type="number" min="0" value="${NS.maxDailyOrders}" oninput="NS.maxDailyOrders=+this.value"></div>
+      </div>
+      <div class="g3" style="margin-top:6px">
+        <div><label>Commission %</label><input type="number" min="0" max="100" value="${NS.commissionPct}" oninput="NS.commissionPct=+this.value"></div>
+        <div><label>B&amp;W 1-side (₹)</label><input type="number" step="0.5" value="${NS.bwSingle}" oninput="NS.bwSingle=+this.value"></div>
+        <div><label>Colour 1-side (₹)</label><input type="number" step="0.5" value="${NS.colorSingle}" oninput="NS.colorSingle=+this.value"></div>
+      </div>
+      <div class="acts" style="margin-top:18px"><button class="p" onclick="createShop()">Create Shop Account</button><button onclick="supTab='shops';render()">Cancel</button></div>
+    </div>`;
+  }
+
+  if(supTab==='platform'){
+    m+=`<h1>Domain &amp; Platform Controls</h1><p class="mut sm" style="margin:0 0 16px">Global controls for all shops on your software.</p>
+    <div class="g2">
+      <div class="card">
+        <h2>Hosted Domain URL</h2>
+        <label>Platform Base URL (auto-detected when deployed)</label>
+        <div style="display:flex;gap:8px"><input value="${esc(S.platform.publicBaseUrl||'')}" placeholder="https://printq.yourdomain.com" onchange="S.platform.publicBaseUrl=this.value"><button class="p s" onclick="savePlatform()">Save</button></div>
+        <p class="xs mut" style="margin-top:10px">Deployable directly to Cloudflare Workers (<code class="mono">npx wrangler deploy</code>).</p>
+      </div>
+      <div class="card">
+        <h2>Global Kill-Switch &amp; Broadcast</h2>
+        <label class="cap-toggle"><span>Global Maintenance Mode (Turn off ALL shops)</span><input type="checkbox" ${S.platform.maintenanceMode?'checked':''} onchange="S.platform.maintenanceMode=this.checked;savePlatform()"></label>
+        <div class="acts" style="margin-top:10px"><button class="s ok" onclick="toggleAllShops(true)">Turn On All Shops</button><button class="s danger" onclick="toggleAllShops(false)">Turn Off All Shops</button></div>
+        <label>Announcement Banner (shown to all Shop Owners)</label>
+        <div style="display:flex;gap:8px"><input value="${esc(S.platform.announcement||'')}" placeholder="e.g. Server maintenance at 11 PM" onchange="S.platform.announcement=this.value"><button class="p s" onclick="savePlatform()">Broadcast</button></div>
+      </div>
+    </div>
+    <div class="card" style="max-width:520px">
+      <h2>Super Admin Credentials</h2>
+      <div class="opts">
+        <div><label>Super Admin Username</label><input value="${esc(S.platform.superUser||'admin')}" onchange="S.platform.superUser=this.value"></div>
+        <div><label>Super Admin Password</label><input value="${esc(S.platform.superPass||'admin123')}" onchange="S.platform.superPass=this.value"></div>
+      </div>
+      <div style="margin-top:12px"><button class="p s" onclick="savePlatform()">Update Credentials</button></div>
+    </div>`;
+  }
+  return `<div class="adm"><nav class="nav">${nav.map(n=>`<button class="${supTab===n[0]?'on':''}" onclick="supTab='${n[0]}';render()">${n[1]}</button>`).join('')}</nav><div class="main">${m}</div></div>`;
+}
+
+const logoSvg=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`;
+function printQR(){view='admin';tab='settings';render();setTimeout(()=>window.print(),120)}
+function render(){
+  const sy=scrollY;
+  const shopSel=S.isSuper&&view==='admin'&&S.allShops&&S.allShops.length>1
+    ?`<select style="width:auto;padding:4px 8px;font-size:12.5px" onchange="switchShop(this.value)">${S.allShops.map(x=>`<option value="${esc(x.id)}" ${x.id===S.shop.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:'';
+  const navBar=`<div class="bar">
+    <div class="brand">
+      <div class="brand-ic">${logoSvg}</div>
+      <span>PrintQ</span>
+      <span class="demo-pill"><span class="green-dot"></span> LIVE DEMO</span>
+      ${shopSel}
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      ${S.isShop&&view==='admin'?`<button class="s" onclick="printQR()">Print QR</button>`:''}
+      ${authTok?`<button class="s" onclick="doLogout()">Logout</button>`:''}
+      <div class="seg" role="tablist">
+        <button class="${view==='customer'?'on':''}" onclick="go('customer')">Customer</button>
+        <button class="${view==='admin'?'on':''}" onclick="go('admin')">Shop Admin</button>
+        <button class="${view==='superadmin'?'on':''}" onclick="go('superadmin')">Super Admin</button>
+      </div>
+    </div>
+  </div>`;
+  const bodyHtml=view==='superadmin'?superView():view==='admin'?admView():custView();
+  const footer=`<footer class="footer-brand">Designed &amp; Developed by <b>CoreForge Digital</b> · PrintQ Cloud</footer>`;
+  document.getElementById('app').innerHTML=navBar+bodyHtml+footer;
+  if(view==='admin'&&tab==='settings'&&S.isShop){try{const q=qrcode(0,'M');q.addData(S.shop.url);q.make();document.getElementById('qr').innerHTML=q.createSvgTag(5,0)}catch(e){}}
+  if(view==='customer'&&C.step==='track'){
+    const o=S.orders.find(x=>x.token===C.my);
+    if(o&&S.shop.upiId&&!o.paid&&o.paymentStatus!=='submitted'&&document.getElementById('upi-qr')){
+      try{const q=qrcode(0,'M');q.addData(upiUri(o.cost,o.token));q.make();document.getElementById('upi-qr').innerHTML=q.createSvgTag(4,0)}catch(e){}
+    }
+  }
+  scrollTo(0,sy);
+}
+function go(v){
+  view=v;
+  if(v==='superadmin'&&!S.isSuper){LF.user='admin';LF.pass='admin123'}
+  if(v==='admin'&&!S.isShop){LF.user='shop1';LF.pass='1234'}
+  const p=v==='superadmin'?'/superadmin':v==='admin'?`/${encodeURIComponent(S.shop.id)}/admin`:`/${encodeURIComponent(S.shop.id)}`;
+  history.replaceState(null,'',p);
+  if(v==='admin'&&S.isShop)api('admin-open',{shopId:S.shop.id}).then(()=>setTimeout(()=>refresh().then(render),600)).catch(()=>{});
+  render();
+}
+function isTyping(){const el=document.activeElement;return el&&['INPUT','TEXTAREA','SELECT'].includes(el.tagName)}
+setInterval(async()=>{
+  if(isTyping())return;
+  await refresh();
+  if(isTyping())return;
+  const anyTest=testKeys().some(k=>S.printers[k].st==='testing');
+  if((view==='customer'&&C.step==='track')||(view==='superadmin'&&S.isSuper)||(view==='admin'&&S.isShop&&(['dashboard','orders','diag'].includes(tab)||(anyTest||(S.scan&&S.scan.running))&&tab==='printers'))){render()}
+},3000);
+(async()=>{
+  await refresh();
+  if(!S.isShop&&!S.isSuper&&view==='customer'){
+    const m=RT.tok||(()=>{try{return localStorage.getItem('pq_my_'+S.shop.id)}catch(e){return ''}})();
+    if(m&&S.orders.some(o=>o.token===m)){C.my=m;C.step='track'}
+  }
+  if(S.isShop){try{PL=await api('printers')}catch(e){}if(view==='admin')api('admin-open',{shopId:S.shop.id}).catch(()=>{})}
+  render();
+})();
+</script></body></html>
