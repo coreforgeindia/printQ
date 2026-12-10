@@ -6,7 +6,6 @@ compatibility_date = "2024-12-01"
 directory = "./public"
 binding = "ASSETS"
 
-# Optional: Uncomment and add your KV namespace ID for persistent cloud storage
-# [[kv_namespaces]]
-# binding = "PRINTQ_KV"
-# id = "YOUR_KV_NAMESPACE_ID"
+[[kv_namespaces]]
+binding = "PRINTQ_KV"
+id = "a9669cfc58394af1bf994acd831b7a68"
