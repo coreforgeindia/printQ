@@ -85,6 +85,8 @@ function initialState() {
 
 let memState = null;
 const memFiles = new Map();
+const memMeta = new Map();
+const memBridges = new Map();
 async function putTempFile(env, key, buf) {
   if (env && env.PRINTQ_KV) await env.PRINTQ_KV.put('file:' + key, buf, { expirationTtl: 7200 });
   else memFiles.set(key, buf);
@@ -96,6 +98,23 @@ async function getTempFile(env, key) {
 async function delTempFile(env, key) {
   if (env && env.PRINTQ_KV) await env.PRINTQ_KV.delete('file:' + key);
   else memFiles.delete(key);
+}
+async function putUploadMeta(env, id, meta) {
+  if (env && env.PRINTQ_KV) await env.PRINTQ_KV.put('upload:' + id, JSON.stringify(meta), { expirationTtl: 7200 });
+  else memMeta.set(id, meta);
+}
+async function getUploadMeta(env, S, id) {
+  if (S.uploads && S.uploads[id]) return S.uploads[id];
+  if (env && env.PRINTQ_KV) return env.PRINTQ_KV.get('upload:' + id, 'json');
+  return memMeta.get(id) || null;
+}
+async function putBridge(env, shopId, data) {
+  if (env && env.PRINTQ_KV) await env.PRINTQ_KV.put('bridge:' + shopId, JSON.stringify(data), { expirationTtl: 120 });
+  else memBridges.set(shopId, data);
+}
+async function getBridge(env, S, shopId) {
+  if (env && env.PRINTQ_KV) return (await env.PRINTQ_KV.get('bridge:' + shopId, 'json')) || S.bridges[shopId];
+  return memBridges.get(shopId) || S.bridges[shopId];
 }
 async function loadState(env) {
   if (env && env.PRINTQ_KV) {
@@ -187,7 +206,7 @@ export default {
       }
 
       if (p === '/api/state') {
-        const br = S.bridges[sh.id];
+        const br = await getBridge(env, S, sh.id);
         const brOk = br && (Date.now() - br.at < 25000);
         const o = canShopAdmin ? sh.orders : sh.orders.map(x => ({ token: x.token, status: x.status, paid: x.paid, paymentStatus: x.paymentStatus, cost: x.cost, color: x.color, pages: x.pages, at: x.at }));
         const payload = {
@@ -217,8 +236,7 @@ export default {
         const ext = (name.match(/\.[a-z0-9]+$/i) || ['.bin'])[0].toLowerCase();
         const stored = id + ext;
         await putTempFile(env, stored, buf);
-        S.uploads[id] = { id, name, pages, stored, size: buf.byteLength };
-        await saveState(env, S);
+        await putUploadMeta(env, id, { id, name, pages, stored, size: buf.byteLength });
         return json({ id, name, pages });
       }
 
@@ -234,7 +252,7 @@ export default {
           orient: b.orient === 'landscape' ? 'landscape' : 'portrait', nup: [1, 2, 4].includes(+b.nup) ? +b.nup : 1,
           range: String(b.range || ''), custName: String(b.custName || '').slice(0, 60), note: String(b.note || '').slice(0, 160)
         };
-        const files = (b.files || []).map(f => S.uploads[f.id]).filter(Boolean);
+        const files = (await Promise.all((b.files || []).map(f => getUploadMeta(env, S, f.id)))).filter(Boolean);
         if (!files.length) return json({ error: 'No files' }, 400);
         let pages = 0; for (const f of files) { const c = countRange(o0.range, f.pages); if (c === null) return json({ error: 'Bad page range' }, 400); pages += Math.ceil(c / o0.nup); }
         pages *= o0.copies;
@@ -275,15 +293,15 @@ export default {
         if (!bShop) return json({ error: 'Invalid bridge credentials' }, 401);
         if (p === '/api/bridge/sync' && request.method === 'POST') {
           const b = await request.json();
-          S.bridges[bShop.id] = { at: Date.now(), printers: Array.isArray(b.printers) ? b.printers : [] };
-          await saveState(env, S);
+          await putBridge(env, bShop.id, { at: Date.now(), printers: Array.isArray(b.printers) ? b.printers : [] });
           return json({ ok: true, shopId: bShop.id });
         }
         if (p === '/api/bridge/poll') {
-          const cur = S.bridges[bShop.id] || { at: Date.now(), printers: [] };
-          cur.at = Date.now(); S.bridges[bShop.id] = cur;
+          const cur = (await getBridge(env, S, bShop.id)) || { at: Date.now(), printers: [] };
+          cur.at = Date.now();
+          await putBridge(env, bShop.id, cur);
           const jobs = bShop.orders.filter(o => o.status === 'printing' && (!o.bridgePickedAt || Date.now() - o.bridgePickedAt > 60000)).map(o => { o.bridgePickedAt = Date.now(); return { token: o.token, printer: bShop.printers[tgt(bShop, o)].name, copies: o.copies, paper: o.paper, orient: o.orient, color: o.color, sides: o.sides, range: o.range, nup: o.nup || 1, files: o.files }; });
-          await saveState(env, S);
+          if (jobs.length) await saveState(env, S);
           return json({ jobs });
         }
         if (p === '/api/bridge/done' && request.method === 'POST') {
@@ -309,7 +327,7 @@ export default {
       }
 
       if (!canShopAdmin) return json({ error: 'Shop Admin login required' }, 403);
-      if (p === '/api/printers') return json((S.bridges[sh.id]?.printers || []).map(x => x.name));
+      if (p === '/api/printers') { const br = await getBridge(env, S, sh.id); return json((br?.printers || []).map(x => x.name)); }
       if (p === '/api/admin-open' || p === '/api/scan') return json({});
       if (p === '/api/diag' && request.method === 'POST') {
         const b = await request.json();
